@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <title>ABV Timer – Amateur Box Verein</title>
+
+    <!-- iOS & iPadOS PWA Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ABV Timer">
+    <meta name="theme-color" content="#0B0B0D" id="meta-theme-color">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <style>
+        /* =====================================================================
+           ABV DESIGN TOKENS: MATTE OBSIDIAN BLACK & CHAMPIONSHIP GOLD
+           ===================================================================== */
+        :root {
+            --bg-main: #0B0B0D;
+            --bg-card: #141417;
+            --bg-elevated: #1C1C21;
+            --bg-input: #0F0F12;
+            --border-subtle: #26262E;
+            --border-strong: #383844;
+
+            --gold: #F5B800;
+            --gold-bright: #FFD233;
+            --gold-deep: #D49400;
+            --gold-soft: rgba(245, 184, 0, 0.14);
+
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A3AD;
+            --text-muted: #6C707D;
+
+            /* Phase Colors */
+            --phase-idle: #F5B800;
+            --phase-prep: #F59E0B;
+            --phase-round: #F5B800;
+            --phase-warn: #FF4D2E;
+            --phase-rest: #3B82F6;
+
+            /* Active Dynamic Phase Variables */
+            --active-color: var(--phase-idle);
+            --active-glow: rgba(245, 184, 0, 0.25);
+
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --radius-pill: 999px;
+
+            --sidebar-w: 248px;
+            --header-h: 60px;
+            --bottom-nav-h: 68px;
+            --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* =====================================================================
+           RESET & BASE
+           ===================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            font-size: 16px;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        button, input, select {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .tabular {
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1;
+        }
+
+        /* =====================================================================
+           APP SHELL (IPAD/DESKTOP SIDEBAR + IPHONE HEADER & BOTTOM BAR)
+           ===================================================================== */
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        .sidebar {
+            display: none;
+        }
+
+        @media (min-width: 820px) {
+            .sidebar {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: var(--sidebar-w);
+                background: var(--bg-card);
+                border-right: 1px solid var(--border-subtle);
+                padding: 22px 16px;
+                z-index: 40;
+            }
+        }
+
+        /* Brand & ABV Shield Logo */
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .abv-logo-wrap {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 4px 10px rgba(245, 184, 0, 0.22));
+        }
+
+        .abv-logo-wrap img, .abv-logo-wrap svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .brand-title {
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        .brand-sub {
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-top: 2px;
+        }
+
+        .side-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 26px;
+        }
+
+        .side-nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            transition: all 0.15s ease;
+        }
+
+        .side-nav-btn:hover {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+
+        .side-nav-btn.active {
+            background: var(--gold-soft);
+            color: var(--gold-bright);
+            border: 1px solid rgba(245, 184, 0, 0.35);
+        }
+
+        .side-nav-btn svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Mobile Top Header */
+        .mobile-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+            padding: env(safe-area-inset-top, 0px) 14px 0;
+            background: rgba(11, 11, 13, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 40;
+        }
+
+        @media (min-width: 820px) {
+            .mobile-header { display: none; }
+        }
+
+        .wake-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .wake-pill.active {
+            color: var(--gold-bright);
+            border-color: rgba(245, 184, 0, 0.45);
+            background: var(--gold-soft);
+        }
+
+        .wake-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* Mobile Bottom Tab Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(20, 20, 23, 0.96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border-subtle);
+            padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            z-index: 40;
+        }
+
+        @media (min-width: 820px) {
+            .bottom-nav { display: none; }
+        }
+
+        .bottom-nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 7px 4px;
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 800;
+            transition: all 0.15s ease;
+        }
+
+        .bottom-nav-btn.active {
+            color: var(--gold-bright);
+            background: var(--gold-soft);
+        }
+
+        .bottom-nav-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* Main Area */
+        .main-wrapper {
+            flex: 1;
+            width: 100%;
+            padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 14px);
+            padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 22px);
+            padding-left: 14px;
+            padding-right: 14px;
+        }
+
+        @media (min-width: 820px) {
+            .main-wrapper {
+                margin-left: var(--sidebar-w);
+                padding: 28px 34px 44px;
+            }
+        }
+
+        .content-container {
+            max-width: 860px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* =====================================================================
+           SHARED COMPONENTS
+           ===================================================================== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+        }
+
+        .section-sub {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 18px;
+            border-radius: var(--radius-md);
+            font-weight: 900;
+            font-size: 0.94rem;
+            letter-spacing: 0.01em;
+            transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+        }
+
+        .btn:active { transform: scale(0.96); }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep));
+            color: #0B0B0D;
+            box-shadow: 0 8px 22px rgba(245, 184, 0, 0.28);
+        }
+
+        .btn-phase {
+            background: var(--active-color);
+            color: #0B0B0D;
+            box-shadow: 0 8px 24px var(--active-glow);
+        }
+
+        .btn-steel {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+        }
+
+        .btn-steel:hover { background: #26262E; }
+
+        .btn-danger-soft {
+            background: rgba(255, 77, 46, 0.14);
+            color: #FF8A75;
+            border: 1px solid rgba(255, 77, 46, 0.35);
+        }
+
+        .btn-sm {
+            padding: 9px 13px;
+            font-size: 0.82rem;
+            border-radius: var(--radius-sm);
+        }
+
+        /* =====================================================================
+           TIMER VIEW
+           ===================================================================== */
+        .presets-scroll {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+        }
+
+        .presets-scroll::-webkit-scrollbar { display: none; }
+
+        .preset-pill {
+            white-space: nowrap;
+            padding: 9px 15px;
+            border-radius: var(--radius-pill);
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 800;
+            transition: all 0.15s ease;
+        }
+
+        .preset-pill.active {
+            background: var(--gold-soft);
+            border-color: var(--gold);
+            color: var(--gold-bright);
+        }
+
+        .timer-stage {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 26px;
+            padding: 18px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .timer-stage.phase-active {
+            border-color: var(--active-color);
+            box-shadow: 0 0 36px var(--active-glow);
+        }
+
+        .timer-stage.warn-pulse {
+            animation: warnPulse 0.85s ease-in-out infinite;
+        }
+
+        @keyframes warnPulse {
+            0%, 100% { box-shadow: 0 0 22px rgba(255, 77, 46, 0.35); border-color: #FF4D2E; }
+            50% { box-shadow: 0 0 48px rgba(255, 77, 46, 0.72); border-color: #FF8A75; }
+        }
+
+        .timer-top-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .phase-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 0.8rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--active-color);
+            border: 1.5px solid var(--active-color);
+        }
+
+        .round-badge {
+            font-size: 0.88rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            background: var(--bg-elevated);
+            padding: 6px 13px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-strong);
+        }
+
+        /* Circular SVG Clock */
+        .clock-ring-wrap {
+            position: relative;
+            width: min(286px, 72vw);
+            height: min(286px, 72vw);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 6px 0 12px;
+        }
+
+        .clock-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .clock-track {
+            fill: none;
+            stroke: var(--bg-elevated);
+            stroke-width: 12;
+        }
+
+        .clock-progress {
+            fill: none;
+            stroke: var(--active-color);
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke 0.25s ease;
+        }
+
+        .clock-center {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .clock-digits {
+            font-size: clamp(3.5rem, 15vw, 4.9rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            color: #FFFFFF;
+        }
+
+        .clock-sub-info {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Live Callout Box (Kombi-Caller / Zirkel) */
+        .live-callout {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1.5px solid rgba(245, 184, 0, 0.35);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .callout-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 3px;
+        }
+
+        .callout-main {
+            font-size: 1.55rem;
+            font-weight: 900;
+            letter-spacing: -0.01em;
+            color: #FFFFFF;
+            text-transform: uppercase;
+        }
+
+        .callout-sub {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Big Tactile Controls */
+        .controls-primary-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-start-huge {
+            min-height: 60px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            border-radius: var(--radius-md);
+        }
+
+        .btn-hupe-huge {
+            min-height: 60px;
+            padding: 0 18px;
+            background: var(--bg-elevated);
+            color: var(--gold-bright);
+            border: 1.5px solid var(--gold);
+            font-weight: 900;
+            font-size: 0.92rem;
+            border-radius: var(--radius-md);
+        }
+
+        .btn-hupe-huge:active { background: var(--gold); color: #0B0B0D; }
+
+        .controls-secondary-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .controls-secondary-row .btn {
+            min-height: 48px;
+            padding: 10px 8px;
+            font-size: 0.84rem;
+        }
+
+        .feature-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .feature-chip {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 11px 8px;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            transition: all 0.15s ease;
+        }
+
+        .feature-chip.on {
+            border-color: var(--gold);
+            background: var(--gold-soft);
+            color: #FFFFFF;
+        }
+
+        .feature-chip-status {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .feature-chip.on .feature-chip-status { color: var(--gold-bright); }
+
+        /* =====================================================================
+           HALLEN-MODUS (FULLSCREEN GYM DISPLAY)
+           ===================================================================== */
+        .gym-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-main);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: calc(env(safe-area-inset-top, 0px) + 18px) 22px calc(env(safe-area-inset-bottom, 0px) + 20px);
+            border: 6px solid var(--active-color);
+            transition: border-color 0.25s ease;
+        }
+
+        .gym-overlay.warn-pulse {
+            animation: gymBorderPulse 0.8s ease-in-out infinite;
+        }
+
+        @keyframes gymBorderPulse {
+            0%, 100% { border-color: #FF4D2E; background: #0B0B0D; }
+            50% { border-color: #FF8A75; background: #1B0D0A; }
+        }
+
+        .gym-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .gym-brand-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .gym-phase-text {
+            font-size: clamp(1.3rem, 4vw, 2.5rem);
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--active-color);
+        }
+
+        .gym-round-text {
+            font-size: clamp(1.2rem, 3.8vw, 2.3rem);
+            font-weight: 900;
+            color: #FFFFFF;
+            background: var(--bg-elevated);
+            padding: 8px 20px;
+            border-radius: var(--radius-pill);
+            border: 2px solid var(--border-strong);
+        }
+
+        .gym-center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .gym-digits {
+            font-size: clamp(5.5rem, 26vw, 18rem);
+            font-weight: 900;
+            line-height: 0.92;
+            letter-spacing: -0.04em;
+            color: #FFFFFF;
+            text-shadow: 0 0 42px var(--active-glow);
+        }
+
+        .gym-callout {
+            margin-top: 14px;
+            font-size: clamp(1.6rem, 5vw, 3.4rem);
+            font-weight: 900;
+            color: var(--gold-bright);
+            text-transform: uppercase;
+        }
+
+        .gym-callout-sub {
+            font-size: clamp(1rem, 2.4vw, 1.5rem);
+            color: var(--text-secondary);
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .gym-bar-track {
+            width: 100%;
+            height: 18px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-pill);
+            overflow: hidden;
+            margin: 16px 0;
+        }
+
+        .gym-bar-fill {
+            height: 100%;
+            background: var(--active-color);
+            border-radius: var(--radius-pill);
+            transition: width 0.15s linear, background-color 0.25s ease;
+        }
+
+        .gym-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .gym-controls .btn {
+            min-height: 54px;
+            padding: 12px 22px;
+            font-size: 0.96rem;
+        }
+
+        /* =====================================================================
+           KOMBIS, ZIRKEL & SETUP CONTROLS
+           ===================================================================== */
+        .seg-group {
+            display: flex;
+            flex-wrap: wrap;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .seg-btn {
+            flex: 1;
+            min-width: 110px;
+            padding: 9px 10px;
+            border-radius: 9px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .seg-btn.active {
+            background: var(--gold);
+            color: #0B0B0D;
+        }
+
+        .chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .callout-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            font-weight: 800;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border-strong);
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+        }
+
+        .callout-chip.active {
+            background: var(--gold-soft);
+            border-color: var(--gold);
+            color: var(--gold-bright);
+        }
+
+        .chip-del {
+            font-size: 0.78rem;
+            opacity: 0.75;
+            margin-left: 2px;
+            padding: 0 3px;
+        }
+
+        .stepper-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .stepper-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+        }
+
+        .stepper-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            border: 1.5px solid var(--border-strong);
+            color: #FFFFFF;
+            font-size: 1.35rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-btn:active { transform: scale(0.93); background: var(--gold); color: #0B0B0D; }
+
+        .step-val {
+            min-width: 72px;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #FFFFFF;
+        }
+
+        .switch {
+            width: 52px;
+            height: 30px;
+            border-radius: var(--radius-pill);
+            background: var(--border-strong);
+            position: relative;
+            transition: background 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .switch.on { background: var(--gold); }
+
+        .switch-knob {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #0B0B0D;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.2s ease;
+        }
+
+        .switch.on .switch-knob { transform: translateX(22px); }
+
+        .text-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 0.92rem;
+            color: #FFFFFF;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .station-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+
+        .num-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--gold-soft);
+            color: var(--gold-bright);
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sound-test-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .sound-test-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 16px);
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: var(--gold-bright);
+            color: #0B0B0D;
+            padding: 11px 18px;
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            font-weight: 900;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.22s ease;
+            z-index: 300;
+            max-width: 90vw;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div id="gym-overlay-root"></div>
+
+    <div class="app-shell">
+        <!-- ===============================================================
+             IPAD / DESKTOP SIDEBAR
+             =============================================================== -->
+        <aside class="sidebar" aria-label="Hauptnavigation">
+            <div>
+                <div class="brand-row">
+                    <div class="abv-logo-wrap" id="side-logo-slot"></div>
+                    <div>
+                        <div class="brand-title">ABV Timer</div>
+                        <div class="brand-sub">Amateur Box Verein</div>
+                    </div>
+                </div>
+
+                <nav class="side-nav">
+                    <button class="side-nav-btn" data-tab="timer" onclick="switchTab('timer')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+                        <span>Timer</span>
+                    </button>
+                    <button class="side-nav-btn" data-tab="kombis" onclick="switchTab('kombis')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span>Kombis</span>
+                    </button>
+                    <button class="side-nav-btn" data-tab="zirkel" onclick="switchTab('zirkel')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                        <span>Zirkel</span>
+                    </button>
+                    <button class="side-nav-btn" data-tab="setup" onclick="switchTab('setup')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                        <span>Setup</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div>
+                <div class="wake-pill" id="side-wake-pill" style="width:100%;justify-content:center;margin-bottom:10px;">
+                    <span class="wake-dot"></span>
+                    <span id="side-wake-text">Display: Normal</span>
+                </div>
+                <button class="btn btn-gold btn-sm" style="width:100%;" onclick="toggleGymMode(true)">⛶ Hallen-Modus</button>
+            </div>
+        </aside>
+
+        <!-- ===============================================================
+             MOBILE TOP HEADER
+             =============================================================== -->
+        <header class="mobile-header">
+            <div class="brand-row">
+                <div class="abv-logo-wrap" id="mob-logo-slot" style="width:38px;height:38px;"></div>
+                <div>
+                    <div class="brand-title" style="font-size:1.08rem;">ABV Timer</div>
+                    <div class="brand-sub" style="font-size:0.64rem;">Amateur Box Verein</div>
+                </div>
+            </div>
+            <div class="wake-pill" id="mob-wake-pill">
+                <span class="wake-dot"></span>
+                <span id="mob-wake-text">Display: Normal</span>
+            </div>
+        </header>
+
+        <!-- ===============================================================
+             MAIN CONTENT
+             =============================================================== -->
+        <main class="main-wrapper">
+            <div class="content-container" id="main-content"></div>
+        </main>
+
+        <!-- ===============================================================
+             MOBILE BOTTOM TAB BAR
+             =============================================================== -->
+        <nav class="bottom-nav" aria-label="Mobile Navigation">
+            <button class="bottom-nav-btn" data-tab="timer" onclick="switchTab('timer')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+                <span>Timer</span>
+            </button>
+            <button class="bottom-nav-btn" data-tab="kombis" onclick="switchTab('kombis')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Kombis</span>
+            </button>
+            <button class="bottom-nav-btn" data-tab="zirkel" onclick="switchTab('zirkel')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span>Zirkel</span>
+            </button>
+            <button class="bottom-nav-btn" data-tab="setup" onclick="switchTab('setup')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                <span>Setup</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. ABV SHIELD LOGO (./logo.png WITH INLINE SVG FALLBACK)
+           ===================================================================== */
+        const ABV_SVG_FALLBACK = `
+            <svg viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg" aria-label="ABV Amateur Box Verein Logo">
+                <defs>
+                    <linearGradient id="abvGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFD84D"/>
+                        <stop offset="55%" stop-color="#F5B800"/>
+                        <stop offset="100%" stop-color="#D48C00"/>
+                    </linearGradient>
+                    <clipPath id="abvShieldClip">
+                        <path d="M10 12 Q60 22 110 12 L110 86 Q110 108 60 126 Q10 108 10 86 Z"/>
+                    </clipPath>
+                </defs>
+                <g clip-path="url(#abvShieldClip)">
+                    <!-- Upper Black Half -->
+                    <rect x="0" y="0" width="120" height="68" fill="#111114"/>
+                    <!-- Lower Gold Half -->
+                    <rect x="0" y="68" width="120" height="64" fill="url(#abvGoldGrad)"/>
+                    <!-- Bold ABV Lettering -->
+                    <text x="60" y="57" text-anchor="middle" font-family="-apple-system, Arial Black, sans-serif" font-weight="900" font-size="40" letter-spacing="-1" fill="url(#abvGoldGrad)">ABV</text>
+                    <!-- AMATEUR -->
+                    <text x="60" y="82" text-anchor="middle" font-family="-apple-system, Arial Black, sans-serif" font-weight="900" font-size="12.5" letter-spacing="0.4" fill="#111114">AMATEUR</text>
+                    <!-- B [GLOVE] X -->
+                    <text x="36" y="101" text-anchor="middle" font-family="-apple-system, Arial Black, sans-serif" font-weight="900" font-size="22" fill="#111114">B</text>
+                    <text x="84" y="101" text-anchor="middle" font-family="-apple-system, Arial Black, sans-serif" font-weight="900" font-size="22" fill="#111114">X</text>
+                    <!-- Boxing Glove Silhouette as "O" -->
+                    <g transform="translate(51, 84)">
+                        <rect x="4" y="0" width="10" height="4" rx="1.5" fill="#111114"/>
+                        <path d="M2 5 C2 3, 16 3, 16 5 L17 12 C17 16, 13 18, 9 18 C5 18, 1 16, 1 12 Z" fill="#111114"/>
+                        <circle cx="15" cy="9" r="3" fill="#111114"/>
+                        <line x1="5" y1="2" x2="13" y2="2" stroke="#F5B800" stroke-width="1"/>
+                    </g>
+                    <!-- VEREIN -->
+                    <text x="60" y="116" text-anchor="middle" font-family="-apple-system, Arial Black, sans-serif" font-weight="900" font-size="13.5" letter-spacing="0.5" fill="#111114">VEREIN</text>
+                </g>
+                <path d="M10 12 Q60 22 110 12 L110 86 Q110 108 60 126 Q10 108 10 86 Z" fill="none" stroke="#F5B800" stroke-width="2"/>
+            </svg>
+        `;
+
+        function getAbvLogoHtml() {
+            return `<img src="./logo.png" alt="ABV Logo" onerror="this.outerHTML=ABV_SVG_FALLBACK">`;
+        }
+
+        function mountHeaderLogos() {
+            const s = document.getElementById("side-logo-slot");
+            const m = document.getElementById("mob-logo-slot");
+            if (s) s.innerHTML = getAbvLogoHtml();
+            if (m) m.innerHTML = getAbvLogoHtml();
+        }
+
+        /* =====================================================================
+           2. PRESETS (ALL 2:00 STANDARD), CALLOUT SETS & ZIRKEL STATIONS
+           ===================================================================== */
+        const BUILTIN_PRESETS = [
+            { id: "verein", name: "Verein Standard", rounds: 6, roundSec: 120, restSec: 60, prepSec: 10 },
+            { id: "sparring", name: "Sparring", rounds: 4, roundSec: 120, restSec: 60, prepSec: 10 },
+            { id: "sandsack", name: "Sandsack", rounds: 6, roundSec: 120, restSec: 45, prepSec: 10 },
+            { id: "seil", name: "Seilspringen", rounds: 4, roundSec: 120, restSec: 30, prepSec: 10 },
+            { id: "schatten", name: "Schattenboxen", rounds: 3, roundSec: 120, restSec: 45, prepSec: 10 },
+            { id: "zirkel", name: "Kondition / Zirkel", rounds: 8, roundSec: 120, restSec: 45, prepSec: 10 }
+        ];
+
+        const CALLOUT_SETS = {
+            abv: {
+                label: "ABV Kombis (1–3 + Abschalten)",
+                items: ["Kombi 1", "Kombi 2", "Kombi 3", "Abschalten!"]
+            },
+            abv_mix: {
+                label: "ABV Mix (Kombis + Basics)",
+                items: ["Kombi 1", "Kombi 2", "Kombi 3", "Abschalten!", "Führhand", "Führhand, Schlaghand", "Doppel-Jab", "Körper-Kopf", "Meiden", "Bewegen"]
+            },
+            klassik: {
+                label: "Klassik / Einzelschläge",
+                items: ["Jab!", "Links – Rechts!", "Linker Haken!", "Rechter Haken!", "Aufwärtshaken!", "Meiden & Konter!", "Deckung hoch!", "Beinarbeit!"]
+            },
+            druck: {
+                label: "Druck & Tempo",
+                items: ["Kombi 1", "Kombi 2", "Kombi 3", "Abschalten!", "10 Sekunden Vollgas!", "Serien!", "Körperhaken!", "Rausgehen!"]
+            }
+        };
+
+        const DEFAULT_STATIONS = [
+            "Sandsack",
+            "Schattenboxen",
+            "Seilspringen",
+            "Medizinball",
+            "Pratzen / Partner",
+            "Bauch / Core"
+        ];
+
+        /* =====================================================================
+           3. PERSISTENT STORE & RUNTIME TIMER STATE
+           ===================================================================== */
+        const STORAGE_KEY = "abv_timer_v1";
+
+        let store = {
+            activePresetId: "verein",
+            config: { ...BUILTIN_PRESETS[0] },
+            customPresets: [],
+            // Audio & Warnings
+            soundOn: true,
+            soundProfile: "buzzer",     // buzzer (Hallen-Uhr Grella-Ton) | bell (Boxglocke)
+            volumeBoost: 1.0,           // 0.2 to 1.5 (150% boost)
+            warn10s: true,
+            midInterval: 0,             // 0 | 30 | 60
+            wakeLockPref: true,
+            // Kombi-Caller
+            comboOn: false,
+            calloutSetKey: "abv",
+            comboIntervalSec: 4,        // 2 to 8
+            disabledCallouts: {},       // { "setKey::text": true }
+            customCallouts: [],         // user-added callouts
+            // Zirkel
+            circuitOn: false,
+            stations: [...DEFAULT_STATIONS]
+        };
+
+        let timer = {
+            status: "idle",             // idle | running | paused | finished
+            phase: "idle",              // idle | prep | round | rest
+            currentRound: 1,
+            phaseDurationMs: 120000,
+            remainingMs: 120000,
+            phaseEndTs: 0,
+            rafId: null,
+            fired10s: false,
+            firedCountdownSec: 0,
+            lastMidBucket: 0,
+            lastComboTs: 0,
+            currentCallout: ""
+        };
+
+        let ui = {
+            tab: "timer",               // timer | kombis | zirkel | setup
+            gymMode: false
+        };
+
+        let wakeLock = null;
+
+        function loadStore() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    store = { ...store, ...parsed };
+                    if (!store.config) store.config = { ...BUILTIN_PRESETS[0] };
+                    if (!Array.isArray(store.customPresets)) store.customPresets = [];
+                    if (!Array.isArray(store.stations) || !store.stations.length) store.stations = [...DEFAULT_STATIONS];
+                    if (!Array.isArray(store.customCallouts)) store.customCallouts = [];
+                    if (!store.disabledCallouts) store.disabledCallouts = {};
+                }
+            } catch (e) {
+                console.error("Load error:", e);
+            }
+            resetTimer(false);
+        }
+
+        function saveStore() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+            } catch (e) {
+                console.error("Save error:", e);
+            }
+        }
+
+        /* =====================================================================
+           4. HIGH-VOLUME HALL WEB AUDIO ENGINE (COMPRESSOR + BOOST)
+           ===================================================================== */
+        let audioCtx = null;
+        let masterCompressor = null;
+        let masterGainNode = null;
+
+        function unlockAudio() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!audioCtx) {
+                    audioCtx = new AC();
+                    masterCompressor = audioCtx.createDynamicsCompressor();
+                    masterCompressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
+                    masterCompressor.knee.setValueAtTime(10, audioCtx.currentTime);
+                    masterCompressor.ratio.setValueAtTime(12, audioCtx.currentTime);
+                    masterCompressor.attack.setValueAtTime(0.002, audioCtx.currentTime);
+                    masterCompressor.release.setValueAtTime(0.15, audioCtx.currentTime);
+
+                    masterGainNode = audioCtx.createGain();
+                    masterGainNode.gain.setValueAtTime(store.volumeBoost, audioCtx.currentTime);
+
+                    masterCompressor.connect(masterGainNode);
+                    masterGainNode.connect(audioCtx.destination);
+                }
+                if (audioCtx.state === "suspended") audioCtx.resume();
+                if (masterGainNode) masterGainNode.gain.setValueAtTime(store.soundOn ? store.volumeBoost : 0, audioCtx.currentTime);
+            } catch (e) {}
+        }
+
+        document.addEventListener("pointerdown", unlockAudio, { passive: true });
+        document.addEventListener("keydown", unlockAudio, { passive: true });
+
+        // LOUD PIERCING HALL-CLOCK BUZZER / HORN (Classic Gym Wall Clock)
+        function playHallBuzzer(durationSec = 2.0, forcePlay = false) {
+            if (!store.soundOn && !forcePlay) return;
+            unlockAudio();
+            if (!audioCtx || !masterCompressor) return;
+
+            const now = audioCtx.currentTime;
+            const prevGain = masterGainNode.gain.value;
+            if (forcePlay) masterGainNode.gain.setValueAtTime(store.volumeBoost, now);
+
+            const env = audioCtx.createGain();
+            env.gain.setValueAtTime(0.001, now);
+            env.gain.linearRampToValueAtTime(0.95, now + 0.015);
+            env.gain.setValueAtTime(0.92, now + Math.max(0.05, durationSec - 0.06));
+            env.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+            // High-pass punch so mobile speakers stay loud & cutting without mud
+            const hp = audioCtx.createBiquadFilter();
+            hp.type = "highpass";
+            hp.frequency.setValueAtTime(420, now);
+
+            // Subtle 45Hz electrical buzz amplitude modulation
+            const lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain();
+            lfo.type = "sine";
+            lfo.frequency.setValueAtTime(45, now);
+            lfoGain.gain.setValueAtTime(0.18, now);
+            lfo.connect(lfoGain);
+            lfoGain.connect(env.gain);
+
+            env.connect(hp);
+            hp.connect(masterCompressor);
+
+            const layers = [
+                { type: "sawtooth", freq: 820, gain: 0.45 },
+                { type: "square", freq: 1230, gain: 0.35 },
+                { type: "sawtooth", freq: 1640, gain: 0.25 }
+            ];
+
+            layers.forEach(l => {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = l.type;
+                osc.frequency.setValueAtTime(l.freq, now);
+                g.gain.setValueAtTime(l.gain, now);
+                osc.connect(g);
+                g.connect(env);
+                osc.start(now);
+                osc.stop(now + durationSec + 0.04);
+            });
+
+            lfo.start(now);
+            lfo.stop(now + durationSec + 0.04);
+
+            if (forcePlay && !store.soundOn) {
+                setTimeout(() => { if (masterGainNode) masterGainNode.gain.value = prevGain; }, (durationSec + 0.1) * 1000);
+            }
+        }
+
+        // OPTIONAL: Loud Metallic Boxing Bell
+        function playLoudBell(durationSec = 2.0, forcePlay = false) {
+            if (!store.soundOn && !forcePlay) return;
+            unlockAudio();
+            if (!audioCtx || !masterCompressor) return;
+            const now = audioCtx.currentTime;
+
+            const partials = [
+                { f: 700, a: 0.65 }, { f: 1410, a: 0.50 },
+                { f: 1890, a: 0.38 }, { f: 2560, a: 0.30 }, { f: 3340, a: 0.20 }
+            ];
+            partials.forEach(p => {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(p.f, now);
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.linearRampToValueAtTime(p.a, now + 0.005);
+                g.gain.exponentialRampToValueAtTime(0.0005, now + durationSec);
+                osc.connect(g);
+                g.connect(masterCompressor);
+                osc.start(now);
+                osc.stop(now + durationSec + 0.04);
+            });
+        }
+
+        function playRoundStartSignal() {
+            if (store.soundProfile === "bell") playLoudBell(1.2);
+            else playHallBuzzer(0.85);
+        }
+
+        function playRoundEndSignal() {
+            if (store.soundProfile === "bell") playLoudBell(2.3);
+            else playHallBuzzer(2.0); // Single long uninterrupted piercing hall-clock tone!
+        }
+
+        function triggerManualHupe() {
+            unlockAudio();
+            if (store.soundProfile === "bell") playLoudBell(1.4, true);
+            else playHallBuzzer(1.1, true);
+            showToast("🔊 Signal!");
+        }
+
+        // CALMER, DISTINCT 10-SECOND WOODEN CLAPPER ("Klack - Klack - Klack")
+        function playWoodTap(delaySec = 0) {
+            if (!store.soundOn) return;
+            unlockAudio();
+            if (!audioCtx || !masterCompressor) return;
+            const now = audioCtx.currentTime + delaySec;
+
+            // Warm dry woodblock resonance (distinctly calmer gain than the buzzer)
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(780, now);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.05);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.45, now + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+            osc.connect(g);
+            g.connect(masterCompressor);
+            osc.start(now);
+            osc.stop(now + 0.075);
+
+            // Short band-pass wooden click transient
+            const len = Math.floor(audioCtx.sampleRate * 0.022);
+            const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(900, now);
+            bp.Q.setValueAtTime(2.2, now);
+            const ng = audioCtx.createGain();
+            ng.gain.setValueAtTime(0.38, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+            src.connect(bp);
+            bp.connect(ng);
+            ng.connect(masterCompressor);
+            src.start(now);
+        }
+
+        function playClapper10s() {
+            playWoodTap(0);
+            playWoodTap(0.18);
+            playWoodTap(0.36);
+        }
+
+        // Subtle 3-2-1 Countdown Beep
+        function playCountdownBeep(isLast = false) {
+            if (!store.soundOn) return;
+            unlockAudio();
+            if (!audioCtx || !masterCompressor) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(isLast ? 988 : 740, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.28, now + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.connect(g);
+            g.connect(masterCompressor);
+            osc.start(now);
+            osc.stop(now + 0.14);
+        }
+
+        // Optional Mid-Round 30s/60s Beep
+        function playMidBeep() {
+            if (!store.soundOn) return;
+            unlockAudio();
+            if (!audioCtx || !masterCompressor) return;
+            const now = audioCtx.currentTime;
+            [0, 0.14].forEach(off => {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(1320, now + off);
+                g.gain.setValueAtTime(0.001, now + off);
+                g.gain.linearRampToValueAtTime(0.3, now + off + 0.01);
+                g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.09);
+                osc.connect(g);
+                g.connect(masterCompressor);
+                osc.start(now + off);
+                osc.stop(now + off + 0.1);
+            });
+        }
+
+        // German Speech Synthesis for Kombi-Caller
+        function speakGerman(text) {
+            if (!store.soundOn) return;
+            try {
+                if (!("speechSynthesis" in window)) return;
+                window.speechSynthesis.cancel();
+                const utt = new SpeechSynthesisUtterance(text);
+                utt.lang = "de-DE";
+                utt.rate = 1.08;
+                utt.volume = Math.min(1, store.volumeBoost);
+                window.speechSynthesis.speak(utt);
+            } catch (e) {}
+        }
+
+        /* =====================================================================
+           5. SCREEN WAKE LOCK
+           ===================================================================== */
+        async function requestWakeLock() {
+            if (!store.wakeLockPref || !("wakeLock" in navigator)) {
+                updateWakeUi(false);
+                return;
+            }
+            try {
+                if (wakeLock) return;
+                wakeLock = await navigator.wakeLock.request("screen");
+                wakeLock.addEventListener("release", () => {
+                    wakeLock = null;
+                    updateWakeUi(false);
+                });
+                updateWakeUi(true);
+            } catch (e) {
+                updateWakeUi(false);
+            }
+        }
+
+        async function releaseWakeLock() {
+            try {
+                if (wakeLock) {
+                    await wakeLock.release();
+                    wakeLock = null;
+                }
+            } catch (e) {}
+            updateWakeUi(false);
+        }
+
+        function updateWakeUi(active) {
+            [["side-wake-pill", "side-wake-text"], ["mob-wake-pill", "mob-wake-text"]].forEach(([pId, tId]) => {
+                const p = document.getElementById(pId);
+                const t = document.getElementById(tId);
+                if (p) p.classList.toggle("active", active);
+                if (t) t.textContent = active ? "Display bleibt an" : "Display: Normal";
+            });
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible" && timer.status === "running") requestWakeLock();
+        });
+
+        /* =====================================================================
+           6. DRIFT-FREE TIMER ENGINE
+           ===================================================================== */
+        function getActiveCalloutPool() {
+            const set = CALLOUT_SETS[store.calloutSetKey] || CALLOUT_SETS.abv;
+            const combined = [...set.items, ...store.customCallouts];
+            return combined.filter(item => !store.disabledCallouts[`${store.calloutSetKey}::${item}`]);
+        }
+
+        function resetTimer(renderNow = true) {
+            if (timer.rafId) cancelAnimationFrame(timer.rafId);
+            timer.rafId = null;
+            timer.status = "idle";
+            timer.phase = "idle";
+            timer.currentRound = 1;
+            timer.phaseDurationMs = store.config.roundSec * 1000;
+            timer.remainingMs = timer.phaseDurationMs;
+            timer.fired10s = false;
+            timer.firedCountdownSec = 0;
+            timer.lastMidBucket = 0;
+            timer.currentCallout = "";
+            timer.lastComboTs = 0;
+            releaseWakeLock();
+            applyPhaseTheme();
+            if (renderNow) render();
+        }
+
+        function startOrToggleTimer() {
+            unlockAudio();
+
+            if (timer.status === "running") {
+                timer.status = "paused";
+                if (timer.rafId) cancelAnimationFrame(timer.rafId);
+                timer.rafId = null;
+                timer.remainingMs = Math.max(0, timer.phaseEndTs - Date.now());
+                releaseWakeLock();
+                render();
+                return;
+            }
+
+            if (timer.status === "paused") {
+                timer.status = "running";
+                timer.phaseEndTs = Date.now() + timer.remainingMs;
+                requestWakeLock();
+                tickLoop();
+                render();
+                return;
+            }
+
+            // Fresh start
+            timer.currentRound = 1;
+            timer.status = "running";
+            requestWakeLock();
+            enterPhase(store.config.prepSec > 0 ? "prep" : "round");
+            tickLoop();
+            render();
+        }
+
+        function enterPhase(phase) {
+            timer.phase = phase;
+            timer.fired10s = false;
+            timer.firedCountdownSec = 0;
+            timer.lastMidBucket = 0;
+            timer.currentCallout = "";
+
+            if (phase === "prep") {
+                timer.phaseDurationMs = store.config.prepSec * 1000;
+            } else if (phase === "round") {
+                timer.phaseDurationMs = store.config.roundSec * 1000;
+                playRoundStartSignal();
+                timer.lastComboTs = Date.now() - Math.max(0, store.comboIntervalSec * 1000 - 1200);
+            } else if (phase === "rest") {
+                timer.phaseDurationMs = store.config.restSec * 1000;
+                playRoundEndSignal();
+            }
+
+            timer.remainingMs = timer.phaseDurationMs;
+            timer.phaseEndTs = Date.now() + timer.phaseDurationMs;
+            applyPhaseTheme();
+        }
+
+        function skipPhase() {
+            if (timer.status === "idle" || timer.status === "finished") return;
+            unlockAudio();
+            advancePhase();
+            render();
+        }
+
+        function advancePhase() {
+            if (timer.phase === "prep") {
+                enterPhase("round");
+                return;
+            }
+            if (timer.phase === "round") {
+                if (timer.currentRound >= store.config.rounds) {
+                    if (timer.rafId) cancelAnimationFrame(timer.rafId);
+                    timer.rafId = null;
+                    timer.status = "finished";
+                    timer.phase = "idle";
+                    timer.remainingMs = 0;
+                    playRoundEndSignal();
+                    releaseWakeLock();
+                    applyPhaseTheme();
+                    showToast("🥊 Training beendet – starke Arbeit!");
+                    return;
+                }
+                if (store.config.restSec > 0) {
+                    enterPhase("rest");
+                } else {
+                    timer.currentRound += 1;
+                    enterPhase("round");
+                }
+                return;
+            }
+            if (timer.phase === "rest") {
+                timer.currentRound += 1;
+                enterPhase("round");
+            }
+        }
+
+        function tickLoop() {
+            if (timer.status !== "running") return;
+
+            const now = Date.now();
+            timer.remainingMs = Math.max(0, timer.phaseEndTs - now);
+            const remSec = Math.ceil(timer.remainingMs / 1000);
+
+            // 3-2-1 Countdown before round starts (in prep or end of rest)
+            if ((timer.phase === "prep" || timer.phase === "rest") && remSec <= 3 && remSec >= 1 && timer.firedCountdownSec !== remSec) {
+                timer.firedCountdownSec = remSec;
+                playCountdownBeep(remSec === 1);
+            }
+
+            // Distinct calmer 10-Second Clapper Warning in active round
+            if (timer.phase === "round" && store.warn10s && store.config.roundSec > 15 && remSec <= 10 && remSec > 0 && !timer.fired10s) {
+                timer.fired10s = true;
+                playClapper10s();
+            }
+
+            // Optional Mid-Round 30s / 60s Beep
+            if (timer.phase === "round" && store.midInterval > 0) {
+                const elapsedSec = Math.floor((timer.phaseDurationMs - timer.remainingMs) / 1000);
+                const bucket = Math.floor(elapsedSec / store.midInterval);
+                if (bucket > timer.lastMidBucket && remSec > 5) {
+                    timer.lastMidBucket = bucket;
+                    playMidBeep();
+                }
+            }
+
+            // Kombi-Caller during active rounds
+            if (timer.phase === "round" && store.comboOn && remSec > 2) {
+                if (now - timer.lastComboTs >= store.comboIntervalSec * 1000) {
+                    timer.lastComboTs = now;
+                    const pool = getActiveCalloutPool();
+                    if (pool.length) {
+                        const cmd = pool[Math.floor(Math.random() * pool.length)];
+                        timer.currentCallout = cmd;
+                        speakGerman(cmd);
+                        updateCalloutDom();
+                    }
+                }
+            }
+
+            if (timer.remainingMs <= 0) {
+                advancePhase();
+                render();
+                if (timer.status === "running") timer.rafId = requestAnimationFrame(tickLoop);
+                return;
+            }
+
+            applyPhaseTheme();
+            updateClockDom();
+            timer.rafId = requestAnimationFrame(tickLoop);
+        }
+
+        function isFinal10s() {
+            const remSec = Math.ceil(timer.remainingMs / 1000);
+            return timer.phase === "round" && timer.status === "running" && store.config.roundSec > 15 && remSec <= 10 && remSec > 0;
+        }
+
+        function getPhaseMeta() {
+            if (timer.status === "finished") return { label: "TRAINING FERTIG", color: "#F5B800", glow: "rgba(245, 184, 0, 0.30)" };
+            if (timer.phase === "prep") return { label: "BEREIT MACHEN", color: "#F59E0B", glow: "rgba(245, 158, 11, 0.28)" };
+            if (timer.phase === "round") {
+                if (isFinal10s()) return { label: "LETZTE 10 SEK. – GAS GEBEN!", color: "#FF4D2E", glow: "rgba(255, 77, 46, 0.42)" };
+                return { label: "RUNDE LÄUFT", color: "#F5B800", glow: "rgba(245, 184, 0, 0.32)" };
+            }
+            if (timer.phase === "rest") return { label: "PAUSE", color: "#3B82F6", glow: "rgba(59, 130, 246, 0.32)" };
+            return { label: "BEREIT", color: "#F5B800", glow: "rgba(245, 184, 0, 0.22)" };
+        }
+
+        function applyPhaseTheme() {
+            const meta = getPhaseMeta();
+            document.documentElement.style.setProperty("--active-color", meta.color);
+            document.documentElement.style.setProperty("--active-glow", meta.glow);
+        }
+
+        function formatMMSS(ms) {
+            const total = Math.ceil(Math.max(0, ms) / 1000);
+            const m = Math.floor(total / 60);
+            const s = total % 60;
+            return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+
+        function formatSecShort(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${m}:${String(s).padStart(2, "0")}`;
+        }
+
+        function updateClockDom() {
+            const timeStr = formatMMSS(timer.remainingMs);
+            const meta = getPhaseMeta();
+            const frac = timer.phaseDurationMs > 0 ? (timer.remainingMs / timer.phaseDurationMs) : 0;
+            const warn = isFinal10s();
+
+            const dEl = document.getElementById("clock-digits");
+            const pEl = document.getElementById("phase-badge-text");
+            const progEl = document.getElementById("clock-progress-circle");
+            const stageEl = document.getElementById("timer-stage");
+
+            if (dEl) dEl.textContent = timeStr;
+            if (pEl) pEl.textContent = meta.label;
+            if (stageEl) stageEl.classList.toggle("warn-pulse", warn);
+            if (progEl) {
+                const circ = 2 * Math.PI * 124;
+                progEl.style.strokeDashoffset = circ * (1 - frac);
+            }
+
+            if (ui.gymMode) {
+                const gd = document.getElementById("gym-digits");
+                const gp = document.getElementById("gym-phase-text");
+                const gb = document.getElementById("gym-bar-fill");
+                const go = document.getElementById("gym-overlay");
+                if (gd) gd.textContent = timeStr;
+                if (gp) gp.textContent = meta.label;
+                if (gb) gb.style.width = `${Math.max(0, Math.min(100, frac * 100))}%`;
+                if (go) go.classList.toggle("warn-pulse", warn);
+            }
+        }
+
+        function updateCalloutDom() {
+            const m = document.getElementById("callout-main");
+            if (m && timer.currentCallout) m.textContent = timer.currentCallout;
+            const gm = document.getElementById("gym-callout");
+            if (gm && timer.currentCallout) gm.textContent = timer.currentCallout;
+        }
+
+        /* =====================================================================
+           7. NAVIGATION & HALLEN-MODUS
+           ===================================================================== */
+        function switchTab(tab) {
+            ui.tab = tab;
+            document.querySelectorAll(".side-nav-btn[data-tab], .bottom-nav-btn[data-tab]").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.tab === tab);
+            });
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function toggleGymMode(on) {
+            ui.gymMode = on;
+            if (on) {
+                try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (e) {}
+            } else {
+                try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+            }
+            renderGymOverlay();
+        }
+
+        function getStationInfo() {
+            const list = store.stations.length ? store.stations : DEFAULT_STATIONS;
+            return {
+                cur: list[(timer.currentRound - 1) % list.length],
+                next: list[timer.currentRound % list.length]
+            };
+        }
+
+        function renderGymOverlay() {
+            const root = document.getElementById("gym-overlay-root");
+            if (!ui.gymMode) {
+                root.innerHTML = "";
+                return;
+            }
+            const meta = getPhaseMeta();
+            const frac = timer.phaseDurationMs > 0 ? (timer.remainingMs / timer.phaseDurationMs) * 100 : 0;
+            const st = getStationInfo();
+
+            let calloutMain = "";
+            let calloutSub = "";
+            if (store.circuitOn) {
+                if (timer.phase === "rest") {
+                    calloutMain = `WECHSELN → ${st.next}`;
+                    calloutSub = "Nächste Station einnehmen";
+                } else {
+                    calloutMain = `STATION: ${st.cur}`;
+                }
+            } else if (store.comboOn && timer.phase === "round" && timer.currentCallout) {
+                calloutMain = timer.currentCallout;
+            }
+
+            root.innerHTML = `
+                <div class="gym-overlay ${isFinal10s() ? "warn-pulse" : ""}" id="gym-overlay">
+                    <div class="gym-top">
+                        <div class="gym-brand-mini">
+                            <div class="abv-logo-wrap" style="width:42px;height:42px;">${getAbvLogoHtml()}</div>
+                            <div class="gym-phase-text" id="gym-phase-text">${meta.label}</div>
+                        </div>
+                        <div class="gym-round-text tabular">RUNDE ${timer.currentRound} / ${store.config.rounds}</div>
+                    </div>
+
+                    <div class="gym-center">
+                        <div class="gym-digits tabular" id="gym-digits">${formatMMSS(timer.remainingMs)}</div>
+                        <div class="gym-callout" id="gym-callout">${escapeHtml(calloutMain)}</div>
+                        <div class="gym-callout-sub">${escapeHtml(calloutSub)}</div>
+                    </div>
+
+                    <div>
+                        <div class="gym-bar-track">
+                            <div class="gym-bar-fill" id="gym-bar-fill" style="width:${frac}%"></div>
+                        </div>
+                        <div class="gym-controls">
+                            <button class="btn btn-phase" onclick="startOrToggleTimer()">
+                                ${timer.status === "running" ? "⏸ PAUSE" : "▶ START"}
+                            </button>
+                            <button class="btn btn-steel" onclick="resetTimer(true)">↺ Reset</button>
+                            <button class="btn btn-hupe-huge" style="min-height:54px;" onclick="triggerManualHupe()">🔊 Hupe</button>
+                            <button class="btn btn-steel" onclick="toggleGymMode(false)">✕ Verlassen</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           8. MAIN RENDER ROUTER & 4 VIEWS
+           ===================================================================== */
+        function render() {
+            const root = document.getElementById("main-content");
+            if (!root) return;
+
+            document.querySelectorAll(".side-nav-btn[data-tab], .bottom-nav-btn[data-tab]").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.tab === ui.tab);
+            });
+
+            if (ui.tab === "timer") renderTimerTab(root);
+            else if (ui.tab === "kombis") renderKombisTab(root);
+            else if (ui.tab === "zirkel") renderZirkelTab(root);
+            else if (ui.tab === "setup") renderSetupTab(root);
+
+            if (ui.gymMode) renderGymOverlay();
+        }
+
+        /* ---------------------------------------------------------------------
+           VIEW 1: TIMER
+           --------------------------------------------------------------------- */
+        function renderTimerTab(root) {
+            const allPresets = [...BUILTIN_PRESETS, ...store.customPresets];
+            const meta = getPhaseMeta();
+            const circ = 2 * Math.PI * 124;
+            const frac = timer.phaseDurationMs > 0 ? (timer.remainingMs / timer.phaseDurationMs) : 1;
+            const offset = circ * (1 - frac);
+            const st = getStationInfo();
+
+            let calloutHtml = "";
+            if (store.circuitOn) {
+                const isRest = timer.phase === "rest";
+                calloutHtml = `
+                    <div class="live-callout">
+                        <div class="callout-label">${isRest ? "🔄 NÄCHSTE STATION / WECHSELN" : "🥊 AKTUELLE STATION"}</div>
+                        <div class="callout-main">${escapeHtml(isRest ? st.next : st.cur)}</div>
+                        <div class="callout-sub">${isRest ? "Jetzt zur nächsten Station wechseln" : `Danach: ${escapeHtml(st.next)}`}</div>
+                    </div>
+                `;
+            } else if (store.comboOn) {
+                calloutHtml = `
+                    <div class="live-callout">
+                        <div class="callout-label">⚡ KOMBI-CALLER • ${escapeHtml((CALLOUT_SETS[store.calloutSetKey] || CALLOUT_SETS.abv).label)}</div>
+                        <div class="callout-main" id="callout-main">${timer.currentCallout ? escapeHtml(timer.currentCallout) : "Bereit für Ansagen"}</div>
+                        <div class="callout-sub">Alle ${store.comboIntervalSec} Sek. während der Runde</div>
+                    </div>
+                `;
+            }
+
+            root.innerHTML = `
+                <div class="presets-scroll" role="tablist" aria-label="Schnell-Presets">
+                    ${allPresets.map(p => `
+                        <button class="preset-pill ${store.activePresetId === p.id ? "active" : ""}" onclick="selectPreset('${p.id}')">
+                            ${escapeHtml(p.name)}
+                        </button>
+                    `).join("")}
+                </div>
+
+                <section class="timer-stage ${timer.status === "running" ? "phase-active" : ""} ${isFinal10s() ? "warn-pulse" : ""}" id="timer-stage">
+                    <div class="timer-top-row">
+                        <span class="phase-badge"><span id="phase-badge-text">${meta.label}</span></span>
+                        <span class="round-badge tabular">RUNDE ${timer.currentRound} / ${store.config.rounds}</span>
+                    </div>
+
+                    <div class="clock-ring-wrap">
+                        <svg class="clock-svg" viewBox="0 0 272 272">
+                            <circle class="clock-track" cx="136" cy="136" r="124"/>
+                            <circle class="clock-progress" id="clock-progress-circle" cx="136" cy="136" r="124"
+                                stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+                        </svg>
+                        <div class="clock-center">
+                            <div class="clock-digits tabular" id="clock-digits">${formatMMSS(timer.remainingMs)}</div>
+                            <div class="clock-sub-info">${escapeHtml(store.config.name || "Individuell")} • ${formatSecShort(store.config.roundSec)} / ${formatSecShort(store.config.restSec)}</div>
+                        </div>
+                    </div>
+
+                    ${calloutHtml}
+
+                    <div class="controls-primary-row">
+                        <button class="btn btn-phase btn-start-huge" onclick="startOrToggleTimer()">
+                            ${timer.status === "running" ? "⏸ PAUSE" : (timer.status === "paused" ? "▶ WEITER" : "▶ START")}
+                        </button>
+                        <button class="btn btn-hupe-huge" onclick="triggerManualHupe()">🔊 Hupe</button>
+                    </div>
+
+                    <div class="controls-secondary-row">
+                        <button class="btn btn-steel" onclick="resetTimer(true)">↺ Reset</button>
+                        <button class="btn btn-steel" onclick="skipPhase()">⏭ Skip</button>
+                        <button class="btn btn-gold" onclick="toggleGymMode(true)">⛶ Hallen-Modus</button>
+                    </div>
+                </section>
+
+                <div class="feature-bar">
+                    <button class="feature-chip ${store.comboOn ? "on" : ""}" onclick="toggleFlag('comboOn')">
+                        <span>⚡ Kombi-Caller</span>
+                        <span class="feature-chip-status">${store.comboOn ? "AN" : "AUS"}</span>
+                    </button>
+                    <button class="feature-chip ${store.circuitOn ? "on" : ""}" onclick="toggleFlag('circuitOn')">
+                        <span>🔄 Zirkel</span>
+                        <span class="feature-chip-status">${store.circuitOn ? "AN" : "AUS"}</span>
+                    </button>
+                    <button class="feature-chip ${store.soundOn ? "on" : ""}" onclick="toggleFlag('soundOn')">
+                        <span>🔊 Sound</span>
+                        <span class="feature-chip-status">${store.soundOn ? "AN" : "STUMM"}</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function selectPreset(id) {
+            const all = [...BUILTIN_PRESETS, ...store.customPresets];
+            const found = all.find(p => p.id === id);
+            if (!found) return;
+            store.activePresetId = found.id;
+            store.config = { ...found };
+            saveStore();
+            resetTimer(true);
+            showToast(`${found.name} (${found.rounds}× ${formatSecShort(found.roundSec)})`);
+        }
+
+        function toggleFlag(key) {
+            store[key] = !store[key];
+            if (key === "soundOn" && store.soundOn) unlockAudio();
+            if (key === "wakeLockPref") {
+                if (store.wakeLockPref && timer.status === "running") requestWakeLock();
+                else if (!store.wakeLockPref) releaseWakeLock();
+            }
+            saveStore();
+            render();
+        }
+
+        /* ---------------------------------------------------------------------
+           VIEW 2: KOMBIS (ABV KOMBI-CALLER)
+           --------------------------------------------------------------------- */
+        function renderKombisTab(root) {
+            const currentSet = CALLOUT_SETS[store.calloutSetKey] || CALLOUT_SETS.abv;
+            const allItems = [
+                ...currentSet.items.map(t => ({ text: t, isCustom: false })),
+                ...store.customCallouts.map(t => ({ text: t, isCustom: true }))
+            ];
+
+            root.innerHTML = `
+                <header style="margin-bottom:14px;">
+                    <h1 class="section-title">ABV Kombi-Caller</h1>
+                    <p class="section-sub">Deutsche Sprachansagen während der Runde – inkl. Kombi 1–3 &amp; Abschalten!</p>
+                </header>
+
+                <section class="card" style="margin-bottom:14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+                        <div>
+                            <div style="font-weight:900;font-size:1.05rem;">Kombi-Caller aktivieren</div>
+                            <div style="font-size:0.8rem;color:var(--text-secondary);">Sagt Kommandos per Stimme &amp; groß auf dem Display an</div>
+                        </div>
+                        <button class="switch ${store.comboOn ? "on" : ""}" onclick="toggleFlag('comboOn')"><div class="switch-knob"></div></button>
+                    </div>
+
+                    <div style="font-size:0.76rem;font-weight:800;color:var(--gold);text-transform:uppercase;margin-bottom:6px;">Ansage-Set wählen</div>
+                    <div class="seg-group" style="margin-bottom:16px;">
+                        ${Object.keys(CALLOUT_SETS).map(k => `
+                            <button class="seg-btn ${store.calloutSetKey === k ? "active" : ""}" onclick="setCalloutSet('${k}')">
+                                ${escapeHtml(CALLOUT_SETS[k].label)}
+                            </button>
+                        `).join("")}
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+                        <span style="font-size:0.82rem;font-weight:800;color:var(--text-secondary);">Intervall</span>
+                        <input type="range" min="2" max="8" step="1" value="${store.comboIntervalSec}" style="flex:1;accent-color:#F5B800;" oninput="setComboInterval(this.value)">
+                        <span class="tabular" style="font-weight:900;color:var(--gold-bright);min-width:54px;text-align:right;">${store.comboIntervalSec} Sek.</span>
+                    </div>
+
+                    <button class="btn btn-gold btn-sm" style="width:100%;" onclick="testVoiceCallout()">🔊 Test-Ansage abspielen</button>
+                </section>
+
+                <section class="card">
+                    <div style="font-weight:900;font-size:1rem;">Aktive Ansagen (antippen zum Ein-/Ausschalten)</div>
+                    <div class="chips-wrap">
+                        ${allItems.map(item => {
+                            const key = `${store.calloutSetKey}::${item.text}`;
+                            const active = !store.disabledCallouts[key];
+                            return `
+                                <button class="callout-chip ${active ? "active" : ""}" onclick="toggleCalloutItem(${JSON.stringify(item.text)})">
+                                    <span>${active ? "✓" : "○"} ${escapeHtml(item.text)}</span>
+                                    ${item.isCustom ? `<span class="chip-del" onclick="event.stopPropagation(); deleteCustomCallout(${JSON.stringify(item.text)})">✕</span>` : ""}
+                                </button>
+                            `;
+                        }).join("")}
+                    </div>
+
+                    <div style="display:flex;gap:8px;margin-top:16px;">
+                        <input class="text-input" id="custom-callout-input" placeholder="Eigenes Kommando (z. B. Kombi 4, Doppeldeckung)">
+                        <button class="btn btn-gold btn-sm" style="white-space:nowrap;" onclick="addCustomCallout()">+ Hinzufügen</button>
+                    </div>
+                </section>
+            `;
+        }
+
+        function setCalloutSet(key) {
+            store.calloutSetKey = key;
+            saveStore();
+            render();
+        }
+
+        function setComboInterval(val) {
+            store.comboIntervalSec = parseInt(val, 10);
+            saveStore();
+            render();
+        }
+
+        function toggleCalloutItem(text) {
+            const key = `${store.calloutSetKey}::${text}`;
+            if (store.disabledCallouts[key]) delete store.disabledCallouts[key];
+            else store.disabledCallouts[key] = true;
+            saveStore();
+            render();
+        }
+
+        function addCustomCallout() {
+            const inp = document.getElementById("custom-callout-input");
+            const val = inp ? inp.value.trim() : "";
+            if (!val) return;
+            if (!store.customCallouts.includes(val)) store.customCallouts.push(val);
+            saveStore();
+            render();
+            showToast(`„${val}“ hinzugefügt`);
+        }
+
+        function deleteCustomCallout(text) {
+            store.customCallouts = store.customCallouts.filter(c => c !== text);
+            saveStore();
+            render();
+        }
+
+        function testVoiceCallout() {
+            unlockAudio();
+            const pool = getActiveCalloutPool();
+            if (!pool.length) {
+                showToast("Bitte mindestens eine Ansage aktivieren.");
+                return;
+            }
+            const cmd = pool[Math.floor(Math.random() * pool.length)];
+            speakGerman(cmd);
+            showToast(`Ansage: ${cmd}`);
+        }
+
+        /* ---------------------------------------------------------------------
+           VIEW 3: ZIRKEL (VEREINS-ZIRKEL)
+           --------------------------------------------------------------------- */
+        function renderZirkelTab(root) {
+            root.innerHTML = `
+                <header style="margin-bottom:14px;">
+                    <h1 class="section-title">Vereins-Zirkel</h1>
+                    <p class="section-sub">Stationen wechseln automatisch mit jeder 2:00-Runde.</p>
+                </header>
+
+                <section class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+                        <div>
+                            <div style="font-weight:900;font-size:1.05rem;">Zirkel-Anzeige aktivieren</div>
+                            <div style="font-size:0.8rem;color:var(--text-secondary);">Zeigt in der Pause automatisch „WECHSELN“ &amp; die nächste Station</div>
+                        </div>
+                        <button class="switch ${store.circuitOn ? "on" : ""}" onclick="toggleFlag('circuitOn')"><div class="switch-knob"></div></button>
+                    </div>
+
+                    ${store.stations.map((st, idx) => `
+                        <div class="station-row">
+                            <span class="num-badge">${idx + 1}</span>
+                            <span style="flex:1;font-weight:800;font-size:0.92rem;">${escapeHtml(st)}</span>
+                            <button class="btn btn-steel btn-sm" style="padding:6px 9px;" onclick="moveStation(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+                            <button class="btn btn-steel btn-sm" style="padding:6px 9px;" onclick="moveStation(${idx}, 1)" ${idx === store.stations.length - 1 ? "disabled" : ""}>↓</button>
+                            <button class="btn btn-danger-soft btn-sm" style="padding:6px 9px;" onclick="removeStation(${idx})">✕</button>
+                        </div>
+                    `).join("")}
+
+                    <div style="display:flex;gap:8px;margin-top:12px;">
+                        <input class="text-input" id="new-station-input" placeholder="Neue Station (z. B. Doppelendball)">
+                        <button class="btn btn-gold btn-sm" style="white-space:nowrap;" onclick="addStation()">+ Hinzufügen</button>
+                    </div>
+                </section>
+            `;
+        }
+
+        function addStation() {
+            const inp = document.getElementById("new-station-input");
+            const val = inp ? inp.value.trim() : "";
+            if (!val) return;
+            store.stations.push(val);
+            saveStore();
+            render();
+        }
+
+        function removeStation(idx) {
+            if (store.stations.length <= 1) {
+                showToast("Mindestens 1 Station wird benötigt.");
+                return;
+            }
+            store.stations.splice(idx, 1);
+            saveStore();
+            render();
+        }
+
+        function moveStation(idx, dir) {
+            const t = idx + dir;
+            if (t < 0 || t >= store.stations.length) return;
+            const tmp = store.stations[idx];
+            store.stations[idx] = store.stations[t];
+            store.stations[t] = tmp;
+            saveStore();
+            render();
+        }
+
+        /* ---------------------------------------------------------------------
+           VIEW 4: SETUP (ZEITEN, SOUND-BOOST & EIGENE PRESETS)
+           --------------------------------------------------------------------- */
+        function renderSetupTab(root) {
+            const c = store.config;
+            const totalSec = c.prepSec + (c.rounds * c.roundSec) + (Math.max(0, c.rounds - 1) * c.restSec);
+
+            root.innerHTML = `
+                <header style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+                    <div>
+                        <h1 class="section-title">Setup &amp; Sound</h1>
+                        <p class="section-sub">Rundenzeiten, Hallen-Uhr-Lautstärke und Vereins-Presets.</p>
+                    </div>
+                    <span class="round-badge tabular" style="color:var(--gold-bright);border-color:var(--gold);">
+                        Gesamt: ${formatSecShort(totalSec)} Min
+                    </span>
+                </header>
+
+                <!-- Sound Engine & Test Panel -->
+                <section class="card" style="margin-bottom:14px;">
+                    <div style="font-weight:900;font-size:1.05rem;margin-bottom:12px;">🔊 Hallen-Sound &amp; Boost</div>
+
+                    <div style="font-size:0.76rem;font-weight:800;color:var(--gold);text-transform:uppercase;margin-bottom:6px;">Signal-Profil</div>
+                    <div class="seg-group" style="margin-bottom:14px;">
+                        <button class="seg-btn ${store.soundProfile === "buzzer" ? "active" : ""}" onclick="setSoundProfile('buzzer')">Hallen-Uhr (Grella-Ton)</button>
+                        <button class="seg-btn ${store.soundProfile === "bell" ? "active" : ""}" onclick="setSoundProfile('bell')">Boxglocke (Laut)</button>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+                        <span style="font-size:0.82rem;font-weight:800;color:var(--text-secondary);">Lautstärke</span>
+                        <input type="range" min="0.2" max="1.5" step="0.05" value="${store.volumeBoost}" style="flex:1;accent-color:#F5B800;" oninput="setVolumeBoost(this.value)">
+                        <span class="tabular" style="font-weight:900;color:var(--gold-bright);min-width:48px;text-align:right;">${Math.round(store.volumeBoost * 100)}%</span>
+                    </div>
+
+                    <div class="sound-test-grid">
+                        <button class="btn btn-steel btn-sm" onclick="playRoundStartSignal()">▶ Start-Ton</button>
+                        <button class="btn btn-steel btn-sm" onclick="playClapper10s()">🪵 10s-Klopfer</button>
+                        <button class="btn btn-gold btn-sm" onclick="playRoundEndSignal()">📢 Langer End-Ton</button>
+                    </div>
+                </section>
+
+                <!-- Time Steppers -->
+                <div class="stepper-list">
+                    <div class="stepper-row">
+                        <div>
+                            <div style="font-weight:800;">Rundenanzahl</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">1 bis 30 Runden</div>
+                        </div>
+                        <div class="stepper-controls">
+                            <button class="step-btn" onclick="stepConfig('rounds', -1)">−</button>
+                            <div class="step-val tabular">${c.rounds}</div>
+                            <button class="step-btn" onclick="stepConfig('rounds', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="stepper-row">
+                        <div>
+                            <div style="font-weight:800;">Rundenzeit (Standard 2:00)</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">In 15-Sekunden-Schritten</div>
+                        </div>
+                        <div class="stepper-controls">
+                            <button class="step-btn" onclick="stepConfig('roundSec', -15)">−</button>
+                            <div class="step-val tabular">${formatSecShort(c.roundSec)}</div>
+                            <button class="step-btn" onclick="stepConfig('roundSec', 15)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="stepper-row">
+                        <div>
+                            <div style="font-weight:800;">Pausenzeit</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">In 15-Sekunden-Schritten</div>
+                        </div>
+                        <div class="stepper-controls">
+                            <button class="step-btn" onclick="stepConfig('restSec', -15)">−</button>
+                            <div class="step-val tabular">${formatSecShort(c.restSec)}</div>
+                            <button class="step-btn" onclick="stepConfig('restSec', 15)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="stepper-row">
+                        <div>
+                            <div style="font-weight:800;">Vorbereitung (Get Ready)</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">Countdown vor Runde 1</div>
+                        </div>
+                        <div class="stepper-controls">
+                            <button class="step-btn" onclick="stepConfig('prepSec', -5)">−</button>
+                            <div class="step-val tabular">${c.prepSec}s</div>
+                            <button class="step-btn" onclick="stepConfig('prepSec', 5)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="stepper-row">
+                        <div>
+                            <div style="font-weight:800;">10-Sekunden-Klopfer (ruhiger)</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">Klack-Klack-Klack als klares Endspurt-Signal</div>
+                        </div>
+                        <button class="switch ${store.warn10s ? "on" : ""}" onclick="toggleFlag('warn10s')"><div class="switch-knob"></div></button>
+                    </div>
+
+                    <div class="stepper-row">
+                        <div>
+                            <div style="font-weight:800;">Display wach halten (Wake Lock)</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">Bildschirm schaltet sich im Training nicht ab</div>
+                        </div>
+                        <button class="switch ${store.wakeLockPref ? "on" : ""}" onclick="toggleFlag('wakeLockPref')"><div class="switch-knob"></div></button>
+                    </div>
+
+                    <div class="stepper-row" style="flex-direction:column;align-items:stretch;">
+                        <div style="font-weight:800;margin-bottom:8px;">Zwischensignal in der Runde</div>
+                        <div class="seg-group">
+                            <button class="seg-btn ${store.midInterval === 0 ? "active" : ""}" onclick="setMidInterval(0)">Aus</button>
+                            <button class="seg-btn ${store.midInterval === 30 ? "active" : ""}" onclick="setMidInterval(30)">Alle 30 Sek.</button>
+                            <button class="seg-btn ${store.midInterval === 60 ? "active" : ""}" onclick="setMidInterval(60)">Alle 60 Sek.</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Save Custom Preset -->
+                <section class="card" style="margin-top:14px;">
+                    <div style="font-weight:900;margin-bottom:8px;">Als eigenes Vereins-Preset speichern</div>
+                    <div style="display:flex;gap:8px;">
+                        <input class="text-input" id="custom-preset-name" placeholder="z. B. ABV Wettkampf-Vorbereitung">
+                        <button class="btn btn-gold btn-sm" style="white-space:nowrap;" onclick="saveCustomPreset()">Speichern</button>
+                    </div>
+
+                    ${store.customPresets.length ? `
+                        <div style="margin-top:14px;border-top:1px solid var(--border-subtle);padding-top:12px;">
+                            ${store.customPresets.map(p => `
+                                <div class="station-row" style="justify-content:space-between;">
+                                    <div>
+                                        <strong>${escapeHtml(p.name)}</strong>
+                                        <span style="font-size:0.78rem;color:var(--text-secondary);margin-left:6px;">${p.rounds}× ${formatSecShort(p.roundSec)} / ${formatSecShort(p.restSec)}</span>
+                                    </div>
+                                    <div style="display:flex;gap:6px;">
+                                        <button class="btn btn-steel btn-sm" onclick="selectPreset('${p.id}'); switchTab('timer');">Laden</button>
+                                        <button class="btn btn-danger-soft btn-sm" onclick="deleteCustomPreset('${p.id}')">✕</button>
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>
+                    ` : ""}
+                </section>
+            `;
+        }
+
+        function setSoundProfile(p) {
+            store.soundProfile = p;
+            saveStore();
+            render();
+        }
+
+        function setVolumeBoost(val) {
+            store.volumeBoost = parseFloat(val);
+            if (masterGainNode && store.soundOn) masterGainNode.gain.value = store.volumeBoost;
+            saveStore();
+            render();
+        }
+
+        function setMidInterval(sec) {
+            store.midInterval = sec;
+            saveStore();
+            render();
+        }
+
+        function stepConfig(field, delta) {
+            const c = store.config;
+            if (field === "rounds") c.rounds = Math.max(1, Math.min(30, c.rounds + delta));
+            if (field === "roundSec") c.roundSec = Math.max(15, Math.min(600, c.roundSec + delta));
+            if (field === "restSec") c.restSec = Math.max(0, Math.min(300, c.restSec + delta));
+            if (field === "prepSec") c.prepSec = Math.max(0, Math.min(30, c.prepSec + delta));
+            store.activePresetId = "custom";
+            c.name = "Individuell";
+            saveStore();
+            if (timer.status === "idle") resetTimer(false);
+            render();
+        }
+
+        function saveCustomPreset() {
+            const inp = document.getElementById("custom-preset-name");
+            const name = inp ? inp.value.trim() : "";
+            if (!name) {
+                showToast("Bitte einen Namen eingeben.");
+                return;
+            }
+            const id = "custom_" + Date.now();
+            const preset = { ...store.config, id, name };
+            store.customPresets.push(preset);
+            store.activePresetId = id;
+            store.config = { ...preset };
+            saveStore();
+            showToast(`Preset „${name}“ gespeichert!`);
+            render();
+        }
+
+        function deleteCustomPreset(id) {
+            store.customPresets = store.customPresets.filter(p => p.id !== id);
+            if (store.activePresetId === id) {
+                store.activePresetId = BUILTIN_PRESETS[0].id;
+                store.config = { ...BUILTIN_PRESETS[0] };
+            }
+            saveStore();
+            render();
+        }
+
+        /* =====================================================================
+           9. HELPERS & INIT
+           ===================================================================== */
+        function escapeHtml(str) {
+            if (str === undefined || str === null) return "";
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+        }
+
+        window.onload = function () {
+            mountHeaderLogos();
+            loadStore();
+            render();
+        };
+    </script>
+</body>
+</html>
