@@ -963,6 +963,61 @@
             margin-top: 12px;
         }
 
+        .sound-profile-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        @media (min-width: 600px) {
+            .sound-profile-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .sound-profile-btn {
+            text-align: left;
+            padding: 12px 14px;
+            border-radius: 13px;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border-subtle);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            transition: all 0.15s ease;
+        }
+
+        .sound-profile-btn:hover {
+            border-color: var(--border-strong);
+        }
+
+        .sound-profile-btn.active {
+            background: var(--gold-soft);
+            border-color: var(--gold);
+        }
+
+        .sound-profile-name {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .sound-profile-btn.active .sound-profile-name {
+            color: var(--gold-bright);
+        }
+
+        .sound-profile-desc {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+
         @media (max-width: 480px) {
             .sound-test-grid { grid-template-columns: 1fr; }
         }
@@ -1181,6 +1236,14 @@
             "Bauch / Core"
         ];
 
+        const SOUND_PROFILES = [
+            { id: "classic_bell", name: "Klassische Boxglocke", badge: "Standard", desc: "Warme Boxglocke: 1× Start, 3× Rundenende" },
+            { id: "single_bell", name: "Boxglocke (Einzelton)", badge: "", desc: "Warme Boxglocke: 1× Start, 1× langer Ausklang" },
+            { id: "deep_gong", name: "Tiefer Kampf-Gong", badge: "", desc: "Satter, tiefer Hallen-Gong mit langem Nachhall" },
+            { id: "clean_beep", name: "Trainer-Signal (Digital)", badge: "", desc: "Klarer Sport-Timer-Ton: 1× Start, 3× kurz Ende" },
+            { id: "hall_buzzer", name: "Hallen-Uhr (Dauerton)", badge: "", desc: "Lauter Hallen-Ton für sehr laute Boxhallen" }
+        ];
+
         /* =====================================================================
            3. PERSISTENT STORE & RUNTIME TIMER STATE
            ===================================================================== */
@@ -1192,17 +1255,18 @@
             customPresets: [],
             // Audio & Warnings
             soundOn: true,
-            soundProfile: "buzzer",     // buzzer (Hallen-Uhr Grella-Ton) | bell (Boxglocke)
-            volumeBoost: 1.0,           // 0.2 to 1.5 (150% boost)
+            soundProfile: "classic_bell", // classic_bell | single_bell | deep_gong | clean_beep | hall_buzzer
+            volumeBoost: 1.0,             // 0.2 to 1.4 (140% max with soft compressor)
             warn10s: true,
-            midInterval: 0,             // 0 | 30 | 60
+            countdown321: true,
+            midInterval: 0,               // 0 | 30 | 60
             wakeLockPref: true,
             // Kombi-Caller
             comboOn: false,
             calloutSetKey: "abv",
-            comboIntervalSec: 4,        // 2 to 8
-            disabledCallouts: {},       // { "setKey::text": true }
-            customCallouts: [],         // user-added callouts
+            comboIntervalSec: 4,          // 2 to 8
+            disabledCallouts: {},         // { "setKey::text": true }
+            customCallouts: [],           // user-added callouts
             // Zirkel
             circuitOn: false,
             stations: [...DEFAULT_STATIONS]
@@ -1241,19 +1305,193 @@
                     if (!Array.isArray(store.stations) || !store.stations.length) store.stations = [...DEFAULT_STATIONS];
                     if (!Array.isArray(store.customCallouts)) store.customCallouts = [];
                     if (!store.disabledCallouts) store.disabledCallouts = {};
+                    // Alte Profile sauber auf die klassische Boxglocke umstellen
+                    if (!SOUND_PROFILES.some(p => p.id === store.soundProfile)) {
+                        store.soundProfile = "classic_bell";
+                    }
+                    if (typeof store.countdown321 !== "boolean") store.countdown321 = true;
+                    if (store.volumeBoost > 1.4) store.volumeBoost = 1.0;
                 }
             } catch (e) {
                 console.error("Load error:", e);
             }
             resetTimer(false);
         }
+        // 1. WARM CLASSIC METALLIC BOXING BELL (Standard, angenehm & authentisch)
+        function playClassicBellStrike(delaySec = 0, durationSec = 2.0, forcePlay = false) {
+            if (!store.soundOn && !forcePlay) return;
+            unlockAudio();
+            if (!audioCtx || !masterCompressor) return;
 
-        function saveStore() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-            } catch (e) {
-                console.error("Save error:", e);
+            const now = audioCtx.currentTime + delaySec;
+            if (forcePlay && masterGainNode) masterGainNode.gain.setValueAtTime(store.volumeBoost, now);
+
+            const partials = [
+                { f: 660, a: 0.55, d: durationSec },
+                { f: 1325, a: 0.36, d: durationSec * 0.85 },
+                { f: 1780, a: 0.24, d: durationSec * 0.7 },
+                { f: 2390, a: 0.16, d: durationSec * 0.55 },
+                { f: 3120, a: 0.08, d: durationSec * 0.4 }
+            ];
+
+            partials.forEach(p => {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(p.f, now);
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.linearRampToValueAtTime(p.a, now + 0.006);
+                g.gain.exponentialRampToValueAtTime(0.0005, now + p.d);
+                osc.connect(g);
+                g.connect(masterCompressor);
+                osc.start(now);
+                osc.stop(now + p.d + 0.05);
+            });
+
+            // Weicher Metall-Anschlag (nicht grell)
+            const len = Math.floor(audioCtx.sampleRate * 0.024);
+            const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(2200, now);
+            const ng = audioCtx.createGain();
+            ng.gain.setValueAtTime(0.35, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+            src.connect(bp);
+            bp.connect(ng);
+            ng.connect(masterCompressor);
+            src.start(now);
+        }
+
+        // 2. DEEP FIGHT GONG (Tiefer, satter Hallen-Gong)
+        function playDeepGong(durationSec = 2.6, forcePlay = false) {
+            if (!store.soundOn && !forcePlay) return;
+            unlockAudio();
+            if (!audioCtx || !masterCompressor) return;
+            const now = audioCtx.currentTime;
+            if (forcePlay && masterGainNode) masterGainNode.gain.setValueAtTime(store.volumeBoost, now);
+
+            const partials = [
+                { f: 165, a: 0.65, d: durationSec },
+                { f: 248, a: 0.48, d: durationSec * 0.92 },
+                { f: 392, a: 0.30, d: durationSec * 0.78 },
+                { f: 587, a: 0.18, d: durationSec * 0.62 },
+                { f: 840, a: 0.10, d: durationSec * 0.45 }
+            ];
+            partials.forEach(p => {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = p.f < 300 ? "triangle" : "sine";
+                osc.frequency.setValueAtTime(p.f, now);
+                osc.frequency.exponentialRampToValueAtTime(p.f * 0.985, now + p.d);
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.linearRampToValueAtTime(p.a, now + 0.018);
+                g.gain.exponentialRampToValueAtTime(0.0005, now + p.d);
+                osc.connect(g);
+                g.connect(masterCompressor);
+                osc.start(now);
+                osc.stop(now + p.d + 0.05);
+            });
+        }
+
+        // 3. CLEAN DIGITAL SPORTS SIGNAL (Modernes Trainer-Signal)
+        function playCleanBeepTone(delaySec = 0, dur = 0.22, freq = 880, forcePlay = false) {
+            if (!store.soundOn && !forcePlay) return;
+            unlockAudio();
+            if (!audioCtx || !masterCompressor) return;
+            const now = audioCtx.currentTime + delaySec;
+            if (forcePlay && masterGainNode) masterGainNode.gain.setValueAtTime(store.volumeBoost, now);
+
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.55, now + 0.012);
+            g.gain.setValueAtTime(0.52, now + Math.max(0.02, dur - 0.03));
+            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(g);
+            g.connect(masterCompressor);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+        }
+
+        // 4. OPTIONAL HALL-CLOCK BUZZER (Abgerundet mit Low-Pass, nicht Standard)
+        function playHallBuzzer(durationSec = 1.6, forcePlay = false) {
+            if (!store.soundOn && !forcePlay) return;
+            unlockAudio();
+            if (!audioCtx || !masterCompressor) return;
+
+            const now = audioCtx.currentTime;
+            if (forcePlay && masterGainNode) masterGainNode.gain.setValueAtTime(store.volumeBoost, now);
+
+            const env = audioCtx.createGain();
+            env.gain.setValueAtTime(0.001, now);
+            env.gain.linearRampToValueAtTime(0.7, now + 0.02);
+            env.gain.setValueAtTime(0.66, now + Math.max(0.05, durationSec - 0.08));
+            env.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+            const lp = audioCtx.createBiquadFilter();
+            lp.type = "lowpass";
+            lp.frequency.setValueAtTime(1600, now);
+
+            env.connect(lp);
+            lp.connect(masterCompressor);
+
+            [{ type: "sawtooth", freq: 520, gain: 0.4 }, { type: "triangle", freq: 780, gain: 0.35 }].forEach(l => {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = l.type;
+                osc.frequency.setValueAtTime(l.freq, now);
+                g.gain.setValueAtTime(l.gain, now);
+                osc.connect(g);
+                g.connect(env);
+                osc.start(now);
+                osc.stop(now + durationSec + 0.04);
+            });
+        }
+
+        function playRoundStartSignal(forcePlay = false) {
+            const p = store.soundProfile;
+            if (p === "classic_bell" || p === "single_bell") {
+                playClassicBellStrike(0, 1.9, forcePlay);
+            } else if (p === "deep_gong") {
+                playDeepGong(2.1, forcePlay);
+            } else if (p === "clean_beep") {
+                playCleanBeepTone(0, 0.38, 988, forcePlay);
+            } else if (p === "hall_buzzer") {
+                playHallBuzzer(0.75, forcePlay);
             }
+        }
+
+        function playRoundEndSignal(forcePlay = false) {
+            const p = store.soundProfile;
+            if (p === "classic_bell") {
+                playClassicBellStrike(0, 1.6, forcePlay);
+                playClassicBellStrike(0.25, 1.6, forcePlay);
+                playClassicBellStrike(0.50, 2.1, forcePlay);
+            } else if (p === "single_bell") {
+                playClassicBellStrike(0, 2.5, forcePlay);
+            } else if (p === "deep_gong") {
+                playDeepGong(2.8, forcePlay);
+            } else if (p === "clean_beep") {
+                playCleanBeepTone(0, 0.18, 880, forcePlay);
+                playCleanBeepTone(0.24, 0.18, 880, forcePlay);
+                playCleanBeepTone(0.48, 0.42, 660, forcePlay);
+            } else if (p === "hall_buzzer") {
+                playHallBuzzer(1.7, forcePlay);
+            }
+        }
+
+        function triggerManualBell() {
+            unlockAudio();
+            playRoundStartSignal(true);
+            showToast("🔔 Glocke!");
+        }
         }
 
         /* =====================================================================
@@ -1665,7 +1903,7 @@
             const remSec = Math.ceil(timer.remainingMs / 1000);
 
             // 3-2-1 Countdown before round starts (in prep or end of rest)
-            if ((timer.phase === "prep" || timer.phase === "rest") && remSec <= 3 && remSec >= 1 && timer.firedCountdownSec !== remSec) {
+            if (store.countdown321 && (timer.phase === "prep" || timer.phase === "rest") && remSec <= 3 && remSec >= 1 && timer.firedCountdownSec !== remSec) {
                 timer.firedCountdownSec = remSec;
                 playCountdownBeep(remSec === 1);
             }
@@ -1863,7 +2101,7 @@
                                 ${timer.status === "running" ? "⏸ PAUSE" : "▶ START"}
                             </button>
                             <button class="btn btn-steel" onclick="resetTimer(true)">↺ Reset</button>
-                            <button class="btn btn-hupe-huge" style="min-height:54px;" onclick="triggerManualHupe()">🔊 Hupe</button>
+                            <button class="btn btn-hupe-huge" style="min-height:54px;" onclick="triggerManualBell()">🔔 Glocke</button>
                             <button class="btn btn-steel" onclick="toggleGymMode(false)">✕ Verlassen</button>
                         </div>
                     </div>
@@ -1954,7 +2192,7 @@
                         <button class="btn btn-phase btn-start-huge" onclick="startOrToggleTimer()">
                             ${timer.status === "running" ? "⏸ PAUSE" : (timer.status === "paused" ? "▶ WEITER" : "▶ START")}
                         </button>
-                        <button class="btn btn-hupe-huge" onclick="triggerManualHupe()">🔊 Hupe</button>
+                        <button class="btn btn-hupe-huge" onclick="triggerManualBell()">🔔 Glocke</button>
                     </div>
 
                     <div class="controls-secondary-row">
@@ -2203,24 +2441,31 @@
 
                 <!-- Sound Engine & Test Panel -->
                 <section class="card" style="margin-bottom:14px;">
-                    <div style="font-weight:900;font-size:1.05rem;margin-bottom:12px;">🔊 Hallen-Sound &amp; Boost</div>
+                    <div style="font-weight:900;font-size:1.05rem;margin-bottom:4px;">🔔 Signalton wählen</div>
+                    <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Wähle deinen Lieblings-Ton für Rundenstart &amp; Rundenende.</div>
 
-                    <div style="font-size:0.76rem;font-weight:800;color:var(--gold);text-transform:uppercase;margin-bottom:6px;">Signal-Profil</div>
-                    <div class="seg-group" style="margin-bottom:14px;">
-                        <button class="seg-btn ${store.soundProfile === "buzzer" ? "active" : ""}" onclick="setSoundProfile('buzzer')">Hallen-Uhr (Grella-Ton)</button>
-                        <button class="seg-btn ${store.soundProfile === "bell" ? "active" : ""}" onclick="setSoundProfile('bell')">Boxglocke (Laut)</button>
+                    <div class="sound-profile-list">
+                        ${SOUND_PROFILES.map(p => `
+                            <button class="sound-profile-btn ${store.soundProfile === p.id ? "active" : ""}" onclick="setSoundProfile('${p.id}')">
+                                <div class="sound-profile-name">
+                                    <span>${escapeHtml(p.name)}</span>
+                                    ${p.badge ? `<span style="font-size:0.66rem;padding:2px 7px;border-radius:99px;background:var(--gold);color:#0B0B0D;">${p.badge}</span>` : ""}
+                                </div>
+                                <div class="sound-profile-desc">${escapeHtml(p.desc)}</div>
+                            </button>
+                        `).join("")}
                     </div>
 
-                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
                         <span style="font-size:0.82rem;font-weight:800;color:var(--text-secondary);">Lautstärke</span>
-                        <input type="range" min="0.2" max="1.5" step="0.05" value="${store.volumeBoost}" style="flex:1;accent-color:#F5B800;" oninput="setVolumeBoost(this.value)">
+                        <input type="range" min="0.2" max="1.4" step="0.05" value="${store.volumeBoost}" style="flex:1;accent-color:#F5B800;" oninput="setVolumeBoost(this.value)">
                         <span class="tabular" style="font-weight:900;color:var(--gold-bright);min-width:48px;text-align:right;">${Math.round(store.volumeBoost * 100)}%</span>
                     </div>
 
                     <div class="sound-test-grid">
-                        <button class="btn btn-steel btn-sm" onclick="playRoundStartSignal()">▶ Start-Ton</button>
-                        <button class="btn btn-steel btn-sm" onclick="playClapper10s()">🪵 10s-Klopfer</button>
-                        <button class="btn btn-gold btn-sm" onclick="playRoundEndSignal()">📢 Langer End-Ton</button>
+                        <button class="btn btn-steel btn-sm" onclick="playRoundStartSignal(true)">▶ Start-Ton testen</button>
+                        <button class="btn btn-gold btn-sm" onclick="playRoundEndSignal(true)">🔔 Ende-Ton testen</button>
+                        <button class="btn btn-steel btn-sm" onclick="playClapper10s()">🪵 10s-Klopfer testen</button>
                     </div>
                 </section>
 
@@ -2284,6 +2529,14 @@
 
                     <div class="stepper-row">
                         <div>
+                            <div style="font-weight:800;">3-2-1 Countdown-Piepsen</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">Kurze Piepser vor Rundenstart</div>
+                        </div>
+                        <button class="switch ${store.countdown321 ? "on" : ""}" onclick="toggleFlag('countdown321')"><div class="switch-knob"></div></button>
+                    </div>
+
+                    <div class="stepper-row">
+                        <div>
                             <div style="font-weight:800;">Display wach halten (Wake Lock)</div>
                             <div style="font-size:0.78rem;color:var(--text-secondary);">Bildschirm schaltet sich im Training nicht ab</div>
                         </div>
@@ -2331,6 +2584,7 @@
         function setSoundProfile(p) {
             store.soundProfile = p;
             saveStore();
+            playRoundStartSignal(true);
             render();
         }
 
