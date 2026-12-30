@@ -5,52 +5,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
     <title>ABV Timer – Amateur Box Verein</title>
 
-    <!-- iOS & iPadOS PWA Support -->
+    <!-- iOS & iPadOS PWA Meta-Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ABV Timer">
-    <meta name="theme-color" content="#0B0B0D" id="meta-theme-color">
+    <meta name="theme-color" content="#0B0B0D">
     <link rel="apple-touch-icon" href="logo.png">
     <link rel="icon" type="image/png" href="logo.png">
 
     <style>
         /* =====================================================================
-           ABV DESIGN TOKENS: MATTE OBSIDIAN BLACK & CHAMPIONSHIP GOLD
+           ABV DESIGN TOKENS: SCHWARZ & GOLD (AMATEUR BOX VEREIN)
            ===================================================================== */
         :root {
             --bg-main: #0B0B0D;
-            --bg-card: #141417;
-            --bg-elevated: #1C1C21;
-            --bg-input: #0F0F12;
-            --border-subtle: #26262E;
-            --border-strong: #383844;
+            --bg-card: #16161A;
+            --bg-elevated: #1F1F26;
+            --bg-input: #101014;
+            --border-subtle: #282832;
+            --border-strong: #3A3A48;
 
             --gold: #F5B800;
             --gold-bright: #FFD233;
-            --gold-deep: #D49400;
+            --gold-deep: #E59A00;
             --gold-soft: rgba(245, 184, 0, 0.14);
 
+            --emerald: #10B981;
+            --emerald-glow: rgba(16, 185, 129, 0.30);
+            --amber: #F59E0B;
+            --amber-glow: rgba(245, 158, 11, 0.30);
+            --danger: #EF4444;
+            --danger-glow: rgba(239, 68, 68, 0.40);
+
             --text-primary: #FFFFFF;
-            --text-secondary: #A0A3AD;
-            --text-muted: #6C707D;
+            --text-secondary: #A1A5B2;
+            --text-muted: #6C7080;
 
-            /* Phase Colors */
-            --phase-idle: #F5B800;
-            --phase-prep: #F59E0B;
-            --phase-round: #F5B800;
-            --phase-warn: #FF4D2E;
-            --phase-rest: #3B82F6;
-
-            /* Active Dynamic Phase Variables */
-            --active-color: var(--phase-idle);
-            --active-glow: rgba(245, 184, 0, 0.25);
+            --active-color: var(--gold);
+            --active-glow: rgba(245, 184, 0, 0.28);
 
             --radius-sm: 10px;
             --radius-md: 16px;
             --radius-lg: 22px;
             --radius-pill: 999px;
 
-            --sidebar-w: 248px;
+            --sidebar-w: 240px;
             --header-h: 60px;
             --bottom-nav-h: 68px;
             --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -96,7 +95,7 @@
         }
 
         /* =====================================================================
-           APP SHELL (IPAD/DESKTOP SIDEBAR + IPHONE HEADER & BOTTOM BAR)
+           APP SHELL (DESKTOP SIDEBAR >= 768px | MOBILE HEADER + BOTTOM BAR)
            ===================================================================== */
         .app-shell {
             display: flex;
@@ -108,7 +107,7 @@
             display: none;
         }
 
-        @media (min-width: 820px) {
+        @media (min-width: 768px) {
             .sidebar {
                 display: flex;
                 flex-direction: column;
@@ -125,7 +124,6 @@
             }
         }
 
-        /* Brand & ABV Shield Logo */
         .brand-row {
             display: flex;
             align-items: center;
@@ -142,7 +140,8 @@
             filter: drop-shadow(0 4px 10px rgba(245, 184, 0, 0.22));
         }
 
-        .abv-logo-wrap img, .abv-logo-wrap svg {
+        .abv-logo-wrap img,
+        .abv-logo-wrap svg {
             width: 100%;
             height: 100%;
             object-fit: contain;
@@ -150,15 +149,14 @@
         }
 
         .brand-title {
-            font-size: 1.2rem;
+            font-size: 1.18rem;
             font-weight: 900;
             letter-spacing: -0.02em;
-            color: var(--text-primary);
             line-height: 1.1;
         }
 
         .brand-sub {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 800;
             letter-spacing: 0.06em;
             text-transform: uppercase;
@@ -170,7 +168,7 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin-top: 26px;
+            margin-top: 24px;
         }
 
         .side-nav-btn {
@@ -183,7 +181,7 @@
             font-size: 0.94rem;
             font-weight: 700;
             color: var(--text-secondary);
-            transition: all 0.15s ease;
+            transition: background 0.15s ease, color 0.15s ease;
         }
 
         .side-nav-btn:hover {
@@ -221,34 +219,8 @@
             z-index: 40;
         }
 
-        @media (min-width: 820px) {
+        @media (min-width: 768px) {
             .mobile-header { display: none; }
-        }
-
-        .wake-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 10px;
-            border-radius: var(--radius-pill);
-            font-size: 0.72rem;
-            font-weight: 800;
-            background: var(--bg-elevated);
-            color: var(--text-secondary);
-            border: 1px solid var(--border-subtle);
-        }
-
-        .wake-pill.active {
-            color: var(--gold-bright);
-            border-color: rgba(245, 184, 0, 0.45);
-            background: var(--gold-soft);
-        }
-
-        .wake-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: currentColor;
         }
 
         /* Mobile Bottom Tab Bar */
@@ -257,7 +229,7 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: rgba(20, 20, 23, 0.96);
+            background: rgba(22, 22, 26, 0.96);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border-top: 1px solid var(--border-subtle);
@@ -268,7 +240,7 @@
             z-index: 40;
         }
 
-        @media (min-width: 820px) {
+        @media (min-width: 768px) {
             .bottom-nav { display: none; }
         }
 
@@ -299,28 +271,29 @@
         /* Main Area */
         .main-wrapper {
             flex: 1;
+            min-width: 0;
             width: 100%;
             padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 14px);
-            padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 22px);
+            padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 26px);
             padding-left: 14px;
             padding-right: 14px;
         }
 
-        @media (min-width: 820px) {
+        @media (min-width: 768px) {
             .main-wrapper {
                 margin-left: var(--sidebar-w);
-                padding: 28px 34px 44px;
+                padding: 28px 34px 48px;
             }
         }
 
         .content-container {
-            max-width: 860px;
+            max-width: 840px;
             margin: 0 auto;
             width: 100%;
         }
 
         /* =====================================================================
-           SHARED COMPONENTS
+           SHARED UI COMPONENTS
            ===================================================================== */
         .card {
             background: var(--bg-card);
@@ -351,7 +324,6 @@
             border-radius: var(--radius-md);
             font-weight: 900;
             font-size: 0.94rem;
-            letter-spacing: 0.01em;
             transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
         }
 
@@ -375,12 +347,12 @@
             border: 1px solid var(--border-strong);
         }
 
-        .btn-steel:hover { background: #26262E; }
+        .btn-steel:hover { background: #292933; }
 
         .btn-danger-soft {
-            background: rgba(255, 77, 46, 0.14);
-            color: #FF8A75;
-            border: 1px solid rgba(255, 77, 46, 0.35);
+            background: rgba(239, 68, 68, 0.14);
+            color: #FCA5A5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
         }
 
         .btn-sm {
@@ -389,15 +361,266 @@
             border-radius: var(--radius-sm);
         }
 
+        .wake-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .wake-pill.active {
+            color: var(--gold-bright);
+            border-color: rgba(245, 184, 0, 0.45);
+            background: var(--gold-soft);
+        }
+
+        .wake-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
         /* =====================================================================
            TIMER VIEW
            ===================================================================== */
+        .timer-stage {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 26px;
+            padding: 20px 16px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .timer-stage.phase-active {
+            border-color: var(--active-color);
+            box-shadow: 0 0 36px var(--active-glow);
+        }
+
+        .timer-stage.warn-pulse {
+            animation: warnPulse 0.85s ease-in-out infinite;
+        }
+
+        @keyframes warnPulse {
+            0%, 100% { box-shadow: 0 0 24px rgba(239, 68, 68, 0.35); border-color: #EF4444; }
+            50% { box-shadow: 0 0 48px rgba(245, 184, 0, 0.65); border-color: #F5B800; }
+        }
+
+        .timer-top-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .phase-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 0.8rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--active-color);
+            border: 1.5px solid var(--active-color);
+        }
+
+        .round-badge {
+            font-size: 0.86rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            background: var(--bg-elevated);
+            padding: 6px 13px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-strong);
+        }
+
+        .clock-ring-wrap {
+            position: relative;
+            width: min(296px, 76vw);
+            height: min(296px, 76vw);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 8px 0 12px;
+        }
+
+        .clock-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .clock-track {
+            fill: none;
+            stroke: var(--bg-elevated);
+            stroke-width: 13;
+        }
+
+        .clock-progress {
+            fill: none;
+            stroke: var(--active-color);
+            stroke-width: 13;
+            stroke-linecap: round;
+            transition: stroke 0.25s ease;
+            filter: drop-shadow(0 0 8px var(--active-glow));
+        }
+
+        .clock-center {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 14px;
+        }
+
+        .clock-inner-badge {
+            font-size: 0.74rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--active-color);
+            margin-bottom: 4px;
+        }
+
+        .clock-digits {
+            font-size: clamp(3.5rem, 15vw, 4.9rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            color: #FFFFFF;
+        }
+
+        .clock-sub-info {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .warn-banner {
+            width: 100%;
+            background: rgba(239, 68, 68, 0.18);
+            border: 1.5px solid #EF4444;
+            color: #FFD233;
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            text-align: center;
+            font-size: 0.96rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .live-callout {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1.5px solid rgba(245, 184, 0, 0.4);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .callout-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 3px;
+        }
+
+        .callout-main {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: #FFFFFF;
+            text-transform: uppercase;
+        }
+
+        .callout-sub {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .controls-primary-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-start-huge {
+            min-height: 58px;
+            font-size: 1.12rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .btn-bell-huge {
+            min-height: 58px;
+            padding: 0 18px;
+            background: var(--bg-elevated);
+            color: var(--gold-bright);
+            border: 1.5px solid var(--gold);
+            font-weight: 900;
+            font-size: 0.92rem;
+            border-radius: var(--radius-md);
+        }
+
+        .btn-bell-huge:active {
+            background: var(--gold);
+            color: #0B0B0D;
+        }
+
+        .controls-secondary-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .controls-secondary-row .btn {
+            min-height: 46px;
+            padding: 10px 8px;
+            font-size: 0.84rem;
+        }
+
+        /* Quick Presets Strip */
         .presets-scroll {
             display: flex;
             gap: 8px;
             overflow-x: auto;
-            padding-bottom: 8px;
-            margin-bottom: 12px;
+            padding: 4px 0 8px;
+            margin-top: 14px;
             scrollbar-width: none;
         }
 
@@ -421,207 +644,70 @@
             color: var(--gold-bright);
         }
 
-        .timer-stage {
+        /* Inline Quick Steppers on Timer View */
+        .inline-steppers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .inline-steppers-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .mini-stepper {
             background: var(--bg-card);
-            border: 1.5px solid var(--border-subtle);
-            border-radius: 26px;
-            padding: 18px 16px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px 10px;
+            text-align: center;
         }
 
-        .timer-stage.phase-active {
-            border-color: var(--active-color);
-            box-shadow: 0 0 36px var(--active-glow);
+        .mini-stepper-lbl {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
         }
 
-        .timer-stage.warn-pulse {
-            animation: warnPulse 0.85s ease-in-out infinite;
-        }
-
-        @keyframes warnPulse {
-            0%, 100% { box-shadow: 0 0 22px rgba(255, 77, 46, 0.35); border-color: #FF4D2E; }
-            50% { box-shadow: 0 0 48px rgba(255, 77, 46, 0.72); border-color: #FF8A75; }
-        }
-
-        .timer-top-row {
-            width: 100%;
+        .mini-stepper-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 8px;
-            flex-wrap: wrap;
+            gap: 6px;
         }
 
-        .phase-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 14px;
-            border-radius: var(--radius-pill);
-            font-size: 0.8rem;
-            font-weight: 900;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--active-color);
-            border: 1.5px solid var(--active-color);
-        }
-
-        .round-badge {
-            font-size: 0.88rem;
-            font-weight: 900;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: var(--text-primary);
+        .mini-step-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
             background: var(--bg-elevated);
-            padding: 6px 13px;
-            border-radius: var(--radius-pill);
             border: 1px solid var(--border-strong);
-        }
-
-        /* Circular SVG Clock */
-        .clock-ring-wrap {
-            position: relative;
-            width: min(286px, 72vw);
-            height: min(286px, 72vw);
+            color: #FFFFFF;
+            font-size: 1.15rem;
+            font-weight: 900;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 6px 0 12px;
         }
 
-        .clock-svg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            transform: rotate(-90deg);
+        .mini-step-btn:active {
+            background: var(--gold);
+            color: #0B0B0D;
         }
 
-        .clock-track {
-            fill: none;
-            stroke: var(--bg-elevated);
-            stroke-width: 12;
-        }
-
-        .clock-progress {
-            fill: none;
-            stroke: var(--active-color);
-            stroke-width: 12;
-            stroke-linecap: round;
-            transition: stroke 0.25s ease;
-        }
-
-        .clock-center {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .clock-digits {
-            font-size: clamp(3.5rem, 15vw, 4.9rem);
+        .mini-step-val {
+            font-size: 1rem;
             font-weight: 900;
-            line-height: 1;
-            letter-spacing: -0.03em;
             color: #FFFFFF;
         }
 
-        .clock-sub-info {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--text-secondary);
-            margin-top: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        /* Live Callout Box (Kombi-Caller / Zirkel) */
-        .live-callout {
-            width: 100%;
-            background: var(--bg-input);
-            border: 1.5px solid rgba(245, 184, 0, 0.35);
-            border-radius: var(--radius-md);
-            padding: 12px 16px;
-            text-align: center;
-            margin-bottom: 14px;
-        }
-
-        .callout-label {
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--gold);
-            margin-bottom: 3px;
-        }
-
-        .callout-main {
-            font-size: 1.55rem;
-            font-weight: 900;
-            letter-spacing: -0.01em;
-            color: #FFFFFF;
-            text-transform: uppercase;
-        }
-
-        .callout-sub {
-            font-size: 0.84rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-top: 2px;
-        }
-
-        /* Big Tactile Controls */
-        .controls-primary-row {
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        .btn-start-huge {
-            min-height: 60px;
-            font-size: 1.15rem;
-            font-weight: 900;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            border-radius: var(--radius-md);
-        }
-
-        .btn-hupe-huge {
-            min-height: 60px;
-            padding: 0 18px;
-            background: var(--bg-elevated);
-            color: var(--gold-bright);
-            border: 1.5px solid var(--gold);
-            font-weight: 900;
-            font-size: 0.92rem;
-            border-radius: var(--radius-md);
-        }
-
-        .btn-hupe-huge:active { background: var(--gold); color: #0B0B0D; }
-
-        .controls-secondary-row {
-            width: 100%;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-        }
-
-        .controls-secondary-row .btn {
-            min-height: 48px;
-            padding: 10px 8px;
-            font-size: 0.84rem;
-        }
-
+        /* Feature Quick Toggles */
         .feature-bar {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -642,7 +728,6 @@
             flex-direction: column;
             align-items: center;
             gap: 3px;
-            transition: all 0.15s ease;
         }
 
         .feature-chip.on {
@@ -655,14 +740,13 @@
             font-size: 0.68rem;
             font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
             color: var(--text-muted);
         }
 
         .feature-chip.on .feature-chip-status { color: var(--gold-bright); }
 
         /* =====================================================================
-           HALLEN-MODUS (FULLSCREEN GYM DISPLAY)
+           HALLEN-MODUS (FULLSCREEN OVERLAY)
            ===================================================================== */
         .gym-overlay {
             position: fixed;
@@ -682,8 +766,8 @@
         }
 
         @keyframes gymBorderPulse {
-            0%, 100% { border-color: #FF4D2E; background: #0B0B0D; }
-            50% { border-color: #FF8A75; background: #1B0D0A; }
+            0%, 100% { border-color: #EF4444; background: #0B0B0D; }
+            50% { border-color: #F5B800; background: #1A0E0C; }
         }
 
         .gym-top {
@@ -701,7 +785,7 @@
         }
 
         .gym-phase-text {
-            font-size: clamp(1.3rem, 4vw, 2.5rem);
+            font-size: clamp(1.25rem, 4vw, 2.4rem);
             font-weight: 900;
             letter-spacing: 0.06em;
             text-transform: uppercase;
@@ -709,11 +793,11 @@
         }
 
         .gym-round-text {
-            font-size: clamp(1.2rem, 3.8vw, 2.3rem);
+            font-size: clamp(1.15rem, 3.6vw, 2.2rem);
             font-weight: 900;
             color: #FFFFFF;
             background: var(--bg-elevated);
-            padding: 8px 20px;
+            padding: 8px 18px;
             border-radius: var(--radius-pill);
             border: 2px solid var(--border-strong);
         }
@@ -728,7 +812,7 @@
         }
 
         .gym-digits {
-            font-size: clamp(5.5rem, 26vw, 18rem);
+            font-size: clamp(5.5rem, 25vw, 17rem);
             font-weight: 900;
             line-height: 0.92;
             letter-spacing: -0.04em;
@@ -738,14 +822,14 @@
 
         .gym-callout {
             margin-top: 14px;
-            font-size: clamp(1.6rem, 5vw, 3.4rem);
+            font-size: clamp(1.5rem, 4.8vw, 3.2rem);
             font-weight: 900;
             color: var(--gold-bright);
             text-transform: uppercase;
         }
 
         .gym-callout-sub {
-            font-size: clamp(1rem, 2.4vw, 1.5rem);
+            font-size: clamp(0.95rem, 2.2vw, 1.4rem);
             color: var(--text-secondary);
             font-weight: 700;
             margin-top: 4px;
@@ -776,13 +860,13 @@
         }
 
         .gym-controls .btn {
-            min-height: 54px;
-            padding: 12px 22px;
-            font-size: 0.96rem;
+            min-height: 52px;
+            padding: 12px 20px;
+            font-size: 0.95rem;
         }
 
         /* =====================================================================
-           KOMBIS, ZIRKEL & SETUP CONTROLS
+           KOMBIS, ZIRKEL & SETUP
            ===================================================================== */
         .seg-group {
             display: flex;
@@ -796,7 +880,7 @@
 
         .seg-btn {
             flex: 1;
-            min-width: 110px;
+            min-width: 90px;
             padding: 9px 10px;
             border-radius: 9px;
             font-size: 0.8rem;
@@ -828,7 +912,6 @@
             background: var(--bg-input);
             border: 1.5px solid var(--border-strong);
             color: var(--text-muted);
-            transition: all 0.15s ease;
         }
 
         .callout-chip.active {
@@ -839,57 +922,9 @@
 
         .chip-del {
             font-size: 0.78rem;
-            opacity: 0.75;
+            opacity: 0.8;
             margin-left: 2px;
             padding: 0 3px;
-        }
-
-        .stepper-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 12px;
-        }
-
-        .stepper-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 14px 16px;
-        }
-
-        .stepper-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .step-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: var(--bg-elevated);
-            border: 1.5px solid var(--border-strong);
-            color: #FFFFFF;
-            font-size: 1.35rem;
-            font-weight: 900;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .step-btn:active { transform: scale(0.93); background: var(--gold); color: #0B0B0D; }
-
-        .step-val {
-            min-width: 72px;
-            text-align: center;
-            font-size: 1.15rem;
-            font-weight: 900;
-            color: #FFFFFF;
         }
 
         .switch {
@@ -956,13 +991,6 @@
             flex-shrink: 0;
         }
 
-        .sound-test-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-top: 12px;
-        }
-
         .sound-profile-list {
             display: grid;
             grid-template-columns: 1fr;
@@ -987,10 +1015,6 @@
             flex-direction: column;
             gap: 3px;
             transition: all 0.15s ease;
-        }
-
-        .sound-profile-btn:hover {
-            border-color: var(--border-strong);
         }
 
         .sound-profile-btn.active {
@@ -1018,11 +1042,28 @@
             line-height: 1.3;
         }
 
-        @media (max-width: 480px) {
+        .sound-test-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 520px) {
             .sound-test-grid { grid-template-columns: 1fr; }
         }
 
-        /* Toast */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .setting-row:last-child { border-bottom: none; }
+
         .toast {
             position: fixed;
             top: calc(env(safe-area-inset-top, 0px) + 16px);
@@ -1055,7 +1096,7 @@
 
     <div class="app-shell">
         <!-- ===============================================================
-             IPAD / DESKTOP SIDEBAR
+             DESKTOP / IPAD SIDEBAR (>= 768px)
              =============================================================== -->
         <aside class="sidebar" aria-label="Hauptnavigation">
             <div>
@@ -1068,7 +1109,7 @@
                 </div>
 
                 <nav class="side-nav">
-                    <button class="side-nav-btn" data-tab="timer" onclick="switchTab('timer')">
+                    <button class="side-nav-btn active" data-tab="timer" onclick="switchTab('timer')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
                         <span>Timer</span>
                     </button>
@@ -1097,20 +1138,17 @@
         </aside>
 
         <!-- ===============================================================
-             MOBILE TOP HEADER
+             MOBILE TOP HEADER (< 768px)
              =============================================================== -->
         <header class="mobile-header">
             <div class="brand-row">
                 <div class="abv-logo-wrap" id="mob-logo-slot" style="width:38px;height:38px;"></div>
                 <div>
                     <div class="brand-title" style="font-size:1.08rem;">ABV Timer</div>
-                    <div class="brand-sub" style="font-size:0.64rem;">Amateur Box Verein</div>
+                    <div class="brand-sub" style="font-size:0.62rem;">Amateur Box Verein</div>
                 </div>
             </div>
-            <div class="wake-pill" id="mob-wake-pill">
-                <span class="wake-dot"></span>
-                <span id="mob-wake-text">Display: Normal</span>
-            </div>
+            <button class="btn btn-gold btn-sm" onclick="toggleGymMode(true)">⛶ Halle</button>
         </header>
 
         <!-- ===============================================================
@@ -1121,10 +1159,10 @@
         </main>
 
         <!-- ===============================================================
-             MOBILE BOTTOM TAB BAR
+             MOBILE BOTTOM TAB BAR (< 768px)
              =============================================================== -->
         <nav class="bottom-nav" aria-label="Mobile Navigation">
-            <button class="bottom-nav-btn" data-tab="timer" onclick="switchTab('timer')">
+            <button class="bottom-nav-btn active" data-tab="timer" onclick="switchTab('timer')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
                 <span>Timer</span>
             </button>
@@ -1145,7 +1183,7 @@
 
     <script>
         /* =====================================================================
-           1. ABV SHIELD LOGO (./logo.png WITH INLINE SVG FALLBACK)
+           1. ABV SHIELD LOGO (logo.png WITH INLINE SVG FALLBACK)
            ===================================================================== */
         const ABV_SVG_FALLBACK = `
             <svg viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg" aria-label="ABV Amateur Box Verein Logo">
@@ -1160,25 +1198,18 @@
                     </clipPath>
                 </defs>
                 <g clip-path="url(#abvShieldClip)">
-                    <!-- Upper Black Half -->
                     <rect x="0" y="0" width="120" height="68" fill="#111114"/>
-                    <!-- Lower Gold Half -->
                     <rect x="0" y="68" width="120" height="64" fill="url(#abvGoldGrad)"/>
-                    <!-- Bold ABV Lettering -->
                     <text x="60" y="57" text-anchor="middle" font-family="-apple-system, Arial Black, sans-serif" font-weight="900" font-size="40" letter-spacing="-1" fill="url(#abvGoldGrad)">ABV</text>
-                    <!-- AMATEUR -->
                     <text x="60" y="82" text-anchor="middle" font-family="-apple-system, Arial Black, sans-serif" font-weight="900" font-size="12.5" letter-spacing="0.4" fill="#111114">AMATEUR</text>
-                    <!-- B [GLOVE] X -->
                     <text x="36" y="101" text-anchor="middle" font-family="-apple-system, Arial Black, sans-serif" font-weight="900" font-size="22" fill="#111114">B</text>
                     <text x="84" y="101" text-anchor="middle" font-family="-apple-system, Arial Black, sans-serif" font-weight="900" font-size="22" fill="#111114">X</text>
-                    <!-- Boxing Glove Silhouette as "O" -->
                     <g transform="translate(51, 84)">
                         <rect x="4" y="0" width="10" height="4" rx="1.5" fill="#111114"/>
                         <path d="M2 5 C2 3, 16 3, 16 5 L17 12 C17 16, 13 18, 9 18 C5 18, 1 16, 1 12 Z" fill="#111114"/>
                         <circle cx="15" cy="9" r="3" fill="#111114"/>
                         <line x1="5" y1="2" x2="13" y2="2" stroke="#F5B800" stroke-width="1"/>
                     </g>
-                    <!-- VEREIN -->
                     <text x="60" y="116" text-anchor="middle" font-family="-apple-system, Arial Black, sans-serif" font-weight="900" font-size="13.5" letter-spacing="0.5" fill="#111114">VEREIN</text>
                 </g>
                 <path d="M10 12 Q60 22 110 12 L110 86 Q110 108 60 126 Q10 108 10 86 Z" fill="none" stroke="#F5B800" stroke-width="2"/>
@@ -1186,7 +1217,7 @@
         `;
 
         function getAbvLogoHtml() {
-            return `<img src="./logo.png" alt="ABV Logo" onerror="this.outerHTML=ABV_SVG_FALLBACK">`;
+            return `<img src="logo.png" alt="ABV Logo" onerror="this.outerHTML=ABV_SVG_FALLBACK">`;
         }
 
         function mountHeaderLogos() {
@@ -1197,98 +1228,91 @@
         }
 
         /* =====================================================================
-           2. PRESETS (ALL 2:00 STANDARD), CALLOUT SETS & ZIRKEL STATIONS
+           2. PRESETS (ALL 2:00 STANDARD), KOMBI SETS, STATIONS & SOUND PROFILES
            ===================================================================== */
         const BUILTIN_PRESETS = [
             { id: "verein", name: "Verein Standard", rounds: 6, roundSec: 120, restSec: 60, prepSec: 10 },
-            { id: "sparring", name: "Sparring", rounds: 4, roundSec: 120, restSec: 60, prepSec: 10 },
-            { id: "sandsack", name: "Sandsack", rounds: 6, roundSec: 120, restSec: 45, prepSec: 10 },
-            { id: "seil", name: "Seilspringen", rounds: 4, roundSec: 120, restSec: 30, prepSec: 10 },
-            { id: "schatten", name: "Schattenboxen", rounds: 3, roundSec: 120, restSec: 45, prepSec: 10 },
-            { id: "zirkel", name: "Kondition / Zirkel", rounds: 8, roundSec: 120, restSec: 45, prepSec: 10 }
+            { id: "sparring", name: "Sparring", rounds: 5, roundSec: 120, restSec: 60, prepSec: 10 },
+            { id: "sandsack", name: "Sandsack", rounds: 8, roundSec: 120, restSec: 45, prepSec: 10 },
+            { id: "seil", name: "Seilspringen", rounds: 4, roundSec: 120, restSec: 30, prepSec: 5 },
+            { id: "schatten", name: "Schattenboxen", rounds: 4, roundSec: 120, restSec: 45, prepSec: 5 },
+            { id: "zirkel", name: "Kondition / Zirkel", rounds: 6, roundSec: 120, restSec: 45, prepSec: 10 }
         ];
 
         const CALLOUT_SETS = {
             abv: {
-                label: "ABV Kombis (1–3 + Abschalten)",
+                label: "ABV Kombis",
                 items: ["Kombi 1", "Kombi 2", "Kombi 3", "Abschalten!"]
             },
-            abv_mix: {
-                label: "ABV Mix (Kombis + Basics)",
-                items: ["Kombi 1", "Kombi 2", "Kombi 3", "Abschalten!", "Führhand", "Führhand, Schlaghand", "Doppel-Jab", "Körper-Kopf", "Meiden", "Bewegen"]
+            grund: {
+                label: "Grundschläge",
+                items: ["Führungshand", "Schlaghand", "Links - Rechts", "Linker Haken", "Rechter Haken", "Aufwärtshaken", "Doppel-Jab", "Meiden & Konter"]
             },
-            klassik: {
-                label: "Klassik / Einzelschläge",
-                items: ["Jab!", "Links – Rechts!", "Linker Haken!", "Rechter Haken!", "Aufwärtshaken!", "Meiden & Konter!", "Deckung hoch!", "Beinarbeit!"]
-            },
-            druck: {
-                label: "Druck & Tempo",
-                items: ["Kombi 1", "Kombi 2", "Kombi 3", "Abschalten!", "10 Sekunden Vollgas!", "Serien!", "Körperhaken!", "Rausgehen!"]
+            mix: {
+                label: "ABV + Einzelhände",
+                items: ["Kombi 1", "Kombi 2", "Kombi 3", "Abschalten!", "Führungshand", "Links - Rechts", "Linker Haken", "Meiden & Konter", "Deckung hoch!"]
             }
         };
 
         const DEFAULT_STATIONS = [
             "Sandsack",
-            "Schattenboxen",
             "Seilspringen",
+            "Schattenboxen",
             "Medizinball",
-            "Pratzen / Partner",
-            "Bauch / Core"
+            "Beinarbeit / Leiter",
+            "Partnerübung / Pratzen"
         ];
 
         const SOUND_PROFILES = [
             { id: "classic_bell", name: "Klassische Boxglocke", badge: "Standard", desc: "Warme Boxglocke: 1× Start, 3× Rundenende" },
-            { id: "single_bell", name: "Boxglocke (Einzelton)", badge: "", desc: "Warme Boxglocke: 1× Start, 1× langer Ausklang" },
-            { id: "deep_gong", name: "Tiefer Kampf-Gong", badge: "", desc: "Satter, tiefer Hallen-Gong mit langem Nachhall" },
-            { id: "clean_beep", name: "Trainer-Signal (Digital)", badge: "", desc: "Klarer Sport-Timer-Ton: 1× Start, 3× kurz Ende" },
-            { id: "hall_buzzer", name: "Hallen-Uhr (Dauerton)", badge: "", desc: "Lauter Hallen-Ton für sehr laute Boxhallen" }
+            { id: "single_bell", name: "Boxglocke (Einzelton)", badge: "", desc: "Einzelner klassischer Glockenschlag (Start & Ende)" },
+            { id: "deep_gong", name: "Tiefer Kampf-Gong", badge: "", desc: "Satter, warmer Bronze-Gong mit Nachhall" },
+            { id: "clean_beep", name: "Trainer-Signal (Digital)", badge: "", desc: "Klarer, angenehmer Zweiton-Sportpiepser" },
+            { id: "hall_buzzer", name: "Hallen-Uhr (Dauerton)", badge: "", desc: "Optionaler langer Hallen-Dauerton (1,8s)" }
         ];
 
         /* =====================================================================
            3. PERSISTENT STORE & RUNTIME TIMER STATE
            ===================================================================== */
-        const STORAGE_KEY = "abv_timer_v1";
+        const STORAGE_KEY = "abv_timer_v2";
 
         let store = {
             activePresetId: "verein",
             config: { ...BUILTIN_PRESETS[0] },
             customPresets: [],
-            // Audio & Warnings
             soundOn: true,
-            soundProfile: "classic_bell", // classic_bell | single_bell | deep_gong | clean_beep | hall_buzzer
-            volumeBoost: 1.0,             // 0.2 to 1.4 (140% max with soft compressor)
+            soundProfile: "classic_bell",
+            volumeBoost: 1.0,
             warn10s: true,
             countdown321: true,
-            midInterval: 0,               // 0 | 30 | 60
+            halfwaySignal: false,
             wakeLockPref: true,
-            // Kombi-Caller
             comboOn: false,
             calloutSetKey: "abv",
-            comboIntervalSec: 4,          // 2 to 8
-            disabledCallouts: {},         // { "setKey::text": true }
-            customCallouts: [],           // user-added callouts
-            // Zirkel
+            comboIntervalSec: 5,
+            disabledCallouts: {},
+            customCallouts: [],
             circuitOn: false,
             stations: [...DEFAULT_STATIONS]
         };
 
         let timer = {
-            status: "idle",             // idle | running | paused | finished
-            phase: "idle",              // idle | prep | round | rest
+            status: "idle",
+            phase: "idle",
             currentRound: 1,
             phaseDurationMs: 120000,
             remainingMs: 120000,
             phaseEndTs: 0,
             rafId: null,
             fired10s: false,
+            firedHalfway: false,
             firedCountdownSec: 0,
-            lastMidBucket: 0,
             lastComboTs: 0,
             currentCallout: ""
         };
 
         let ui = {
-            tab: "timer",               // timer | kombis | zirkel | setup
+            tab: "timer",
             gymMode: false
         };
 
@@ -1300,37 +1324,87 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     store = { ...store, ...parsed };
-                    if (!store.config) store.config = { ...BUILTIN_PRESETS[0] };
+                    if (!store.config || typeof store.config.roundSec !== "number") {
+                        store.config = { ...BUILTIN_PRESETS[0] };
+                    }
                     if (!Array.isArray(store.customPresets)) store.customPresets = [];
                     if (!Array.isArray(store.stations) || !store.stations.length) store.stations = [...DEFAULT_STATIONS];
                     if (!Array.isArray(store.customCallouts)) store.customCallouts = [];
                     if (!store.disabledCallouts) store.disabledCallouts = {};
-                    // Alte Profile sauber auf die klassische Boxglocke umstellen
-                    if (!SOUND_PROFILES.some(p => p.id === store.soundProfile)) {
-                        store.soundProfile = "classic_bell";
-                    }
-                    if (typeof store.countdown321 !== "boolean") store.countdown321 = true;
-                    if (store.volumeBoost > 1.4) store.volumeBoost = 1.0;
+                    if (!SOUND_PROFILES.some(p => p.id === store.soundProfile)) store.soundProfile = "classic_bell";
+                    if (!CALLOUT_SETS[store.calloutSetKey]) store.calloutSetKey = "abv";
                 }
             } catch (e) {
-                console.error("Load error:", e);
+                console.warn("Storage load fallback:", e);
             }
             resetTimer(false);
         }
-        // 1. WARM CLASSIC METALLIC BOXING BELL (Standard, angenehm & authentisch)
+
+        function saveStore() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+            } catch (e) {
+                console.warn("Storage save skipped:", e);
+            }
+        }
+
+        /* =====================================================================
+           4. OFFLINE WEB AUDIO ENGINE (WARM CLASSIC BELL DEFAULT + 4 OPTIONS)
+           ===================================================================== */
+        let audioCtx = null;
+        let masterCompressor = null;
+        let masterGainNode = null;
+
+        function unlockAudio() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!audioCtx) {
+                    audioCtx = new AC();
+                    masterCompressor = audioCtx.createDynamicsCompressor();
+                    masterCompressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
+                    masterCompressor.knee.setValueAtTime(12, audioCtx.currentTime);
+                    masterCompressor.ratio.setValueAtTime(10, audioCtx.currentTime);
+                    masterCompressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+                    masterCompressor.release.setValueAtTime(0.18, audioCtx.currentTime);
+
+                    masterGainNode = audioCtx.createGain();
+                    masterGainNode.gain.setValueAtTime(store.soundOn ? store.volumeBoost : 0, audioCtx.currentTime);
+
+                    masterCompressor.connect(masterGainNode);
+                    masterGainNode.connect(audioCtx.destination);
+                }
+                if (audioCtx.state === "suspended") audioCtx.resume();
+                if (masterGainNode) {
+                    masterGainNode.gain.setValueAtTime(store.soundOn ? store.volumeBoost : 0, audioCtx.currentTime);
+                }
+            } catch (e) {
+                console.warn("Audio unlock error:", e);
+            }
+        }
+
+        document.addEventListener("pointerdown", unlockAudio, { passive: true });
+        document.addEventListener("keydown", unlockAudio, { passive: true });
+
+        function ensureForceGain(forcePlay) {
+            if (!audioCtx || !masterGainNode) return;
+            const target = (store.soundOn || forcePlay) ? store.volumeBoost : 0;
+            masterGainNode.gain.setValueAtTime(target, audioCtx.currentTime);
+        }
+
+        // 1. Klassische Boxglocke (warm, metallisch, angenehm)
         function playClassicBellStrike(delaySec = 0, durationSec = 2.0, forcePlay = false) {
             if (!store.soundOn && !forcePlay) return;
             unlockAudio();
             if (!audioCtx || !masterCompressor) return;
+            ensureForceGain(forcePlay);
 
             const now = audioCtx.currentTime + delaySec;
-            if (forcePlay && masterGainNode) masterGainNode.gain.setValueAtTime(store.volumeBoost, now);
-
             const partials = [
                 { f: 660, a: 0.55, d: durationSec },
                 { f: 1325, a: 0.36, d: durationSec * 0.85 },
                 { f: 1780, a: 0.24, d: durationSec * 0.7 },
-                { f: 2390, a: 0.16, d: durationSec * 0.55 },
+                { f: 2390, a: 0.15, d: durationSec * 0.55 },
                 { f: 3120, a: 0.08, d: durationSec * 0.4 }
             ];
 
@@ -1348,7 +1422,7 @@
                 osc.stop(now + p.d + 0.05);
             });
 
-            // Weicher Metall-Anschlag (nicht grell)
+            // Sanfter Metall-Anschlag
             const len = Math.floor(audioCtx.sampleRate * 0.024);
             const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
             const ch = buf.getChannelData(0);
@@ -1359,7 +1433,7 @@
             bp.type = "bandpass";
             bp.frequency.setValueAtTime(2200, now);
             const ng = audioCtx.createGain();
-            ng.gain.setValueAtTime(0.35, now);
+            ng.gain.setValueAtTime(0.32, now);
             ng.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
             src.connect(bp);
             bp.connect(ng);
@@ -1367,20 +1441,20 @@
             src.start(now);
         }
 
-        // 2. DEEP FIGHT GONG (Tiefer, satter Hallen-Gong)
+        // 2. Tiefer Kampf-Gong
         function playDeepGong(durationSec = 2.6, forcePlay = false) {
             if (!store.soundOn && !forcePlay) return;
             unlockAudio();
             if (!audioCtx || !masterCompressor) return;
-            const now = audioCtx.currentTime;
-            if (forcePlay && masterGainNode) masterGainNode.gain.setValueAtTime(store.volumeBoost, now);
+            ensureForceGain(forcePlay);
 
+            const now = audioCtx.currentTime;
             const partials = [
                 { f: 165, a: 0.65, d: durationSec },
-                { f: 248, a: 0.48, d: durationSec * 0.92 },
-                { f: 392, a: 0.30, d: durationSec * 0.78 },
-                { f: 587, a: 0.18, d: durationSec * 0.62 },
-                { f: 840, a: 0.10, d: durationSec * 0.45 }
+                { f: 248, a: 0.46, d: durationSec * 0.9 },
+                { f: 392, a: 0.28, d: durationSec * 0.78 },
+                { f: 587, a: 0.16, d: durationSec * 0.6 },
+                { f: 840, a: 0.09, d: durationSec * 0.45 }
             ];
             partials.forEach(p => {
                 const osc = audioCtx.createOscillator();
@@ -1398,14 +1472,14 @@
             });
         }
 
-        // 3. CLEAN DIGITAL SPORTS SIGNAL (Modernes Trainer-Signal)
+        // 3. Trainer-Signal (Digital)
         function playCleanBeepTone(delaySec = 0, dur = 0.22, freq = 880, forcePlay = false) {
             if (!store.soundOn && !forcePlay) return;
             unlockAudio();
             if (!audioCtx || !masterCompressor) return;
-            const now = audioCtx.currentTime + delaySec;
-            if (forcePlay && masterGainNode) masterGainNode.gain.setValueAtTime(store.volumeBoost, now);
+            ensureForceGain(forcePlay);
 
+            const now = audioCtx.currentTime + delaySec;
             const osc = audioCtx.createOscillator();
             const g = audioCtx.createGain();
             osc.type = "sine";
@@ -1420,19 +1494,18 @@
             osc.stop(now + dur + 0.02);
         }
 
-        // 4. OPTIONAL HALL-CLOCK BUZZER (Abgerundet mit Low-Pass, nicht Standard)
-        function playHallBuzzer(durationSec = 1.6, forcePlay = false) {
+        // 4. Optional: Hallen-Uhr (Dauerton, 1.8s)
+        function playHallBuzzer(durationSec = 1.8, forcePlay = false) {
             if (!store.soundOn && !forcePlay) return;
             unlockAudio();
             if (!audioCtx || !masterCompressor) return;
+            ensureForceGain(forcePlay);
 
             const now = audioCtx.currentTime;
-            if (forcePlay && masterGainNode) masterGainNode.gain.setValueAtTime(store.volumeBoost, now);
-
             const env = audioCtx.createGain();
             env.gain.setValueAtTime(0.001, now);
-            env.gain.linearRampToValueAtTime(0.7, now + 0.02);
-            env.gain.setValueAtTime(0.66, now + Math.max(0.05, durationSec - 0.08));
+            env.gain.linearRampToValueAtTime(0.72, now + 0.02);
+            env.gain.setValueAtTime(0.68, now + Math.max(0.05, durationSec - 0.08));
             env.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
 
             const lp = audioCtx.createBiquadFilter();
@@ -1464,18 +1537,18 @@
             } else if (p === "clean_beep") {
                 playCleanBeepTone(0, 0.38, 988, forcePlay);
             } else if (p === "hall_buzzer") {
-                playHallBuzzer(0.75, forcePlay);
+                playHallBuzzer(0.8, forcePlay);
             }
         }
 
         function playRoundEndSignal(forcePlay = false) {
             const p = store.soundProfile;
             if (p === "classic_bell") {
-                playClassicBellStrike(0, 1.6, forcePlay);
-                playClassicBellStrike(0.25, 1.6, forcePlay);
-                playClassicBellStrike(0.50, 2.1, forcePlay);
+                playClassicBellStrike(0, 1.5, forcePlay);
+                playClassicBellStrike(0.25, 1.5, forcePlay);
+                playClassicBellStrike(0.50, 2.0, forcePlay);
             } else if (p === "single_bell") {
-                playClassicBellStrike(0, 2.5, forcePlay);
+                playClassicBellStrike(0, 2.4, forcePlay);
             } else if (p === "deep_gong") {
                 playDeepGong(2.8, forcePlay);
             } else if (p === "clean_beep") {
@@ -1483,7 +1556,7 @@
                 playCleanBeepTone(0.24, 0.18, 880, forcePlay);
                 playCleanBeepTone(0.48, 0.42, 660, forcePlay);
             } else if (p === "hall_buzzer") {
-                playHallBuzzer(1.7, forcePlay);
+                playHallBuzzer(1.8, forcePlay);
             }
         }
 
@@ -1492,167 +1565,29 @@
             playRoundStartSignal(true);
             showToast("🔔 Glocke!");
         }
-        }
 
-        /* =====================================================================
-           4. HIGH-VOLUME HALL WEB AUDIO ENGINE (COMPRESSOR + BOOST)
-           ===================================================================== */
-        let audioCtx = null;
-        let masterCompressor = null;
-        let masterGainNode = null;
-
-        function unlockAudio() {
-            try {
-                const AC = window.AudioContext || window.webkitAudioContext;
-                if (!AC) return;
-                if (!audioCtx) {
-                    audioCtx = new AC();
-                    masterCompressor = audioCtx.createDynamicsCompressor();
-                    masterCompressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
-                    masterCompressor.knee.setValueAtTime(10, audioCtx.currentTime);
-                    masterCompressor.ratio.setValueAtTime(12, audioCtx.currentTime);
-                    masterCompressor.attack.setValueAtTime(0.002, audioCtx.currentTime);
-                    masterCompressor.release.setValueAtTime(0.15, audioCtx.currentTime);
-
-                    masterGainNode = audioCtx.createGain();
-                    masterGainNode.gain.setValueAtTime(store.volumeBoost, audioCtx.currentTime);
-
-                    masterCompressor.connect(masterGainNode);
-                    masterGainNode.connect(audioCtx.destination);
-                }
-                if (audioCtx.state === "suspended") audioCtx.resume();
-                if (masterGainNode) masterGainNode.gain.setValueAtTime(store.soundOn ? store.volumeBoost : 0, audioCtx.currentTime);
-            } catch (e) {}
-        }
-
-        document.addEventListener("pointerdown", unlockAudio, { passive: true });
-        document.addEventListener("keydown", unlockAudio, { passive: true });
-
-        // LOUD PIERCING HALL-CLOCK BUZZER / HORN (Classic Gym Wall Clock)
-        function playHallBuzzer(durationSec = 2.0, forcePlay = false) {
+        // Ruhiger, trockener 10-Sekunden-Holzklopfer (3× Klack-Klack-Klack)
+        function playWoodTap(delaySec = 0, forcePlay = false) {
             if (!store.soundOn && !forcePlay) return;
             unlockAudio();
             if (!audioCtx || !masterCompressor) return;
+            ensureForceGain(forcePlay);
 
-            const now = audioCtx.currentTime;
-            const prevGain = masterGainNode.gain.value;
-            if (forcePlay) masterGainNode.gain.setValueAtTime(store.volumeBoost, now);
-
-            const env = audioCtx.createGain();
-            env.gain.setValueAtTime(0.001, now);
-            env.gain.linearRampToValueAtTime(0.95, now + 0.015);
-            env.gain.setValueAtTime(0.92, now + Math.max(0.05, durationSec - 0.06));
-            env.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
-
-            // High-pass punch so mobile speakers stay loud & cutting without mud
-            const hp = audioCtx.createBiquadFilter();
-            hp.type = "highpass";
-            hp.frequency.setValueAtTime(420, now);
-
-            // Subtle 45Hz electrical buzz amplitude modulation
-            const lfo = audioCtx.createOscillator();
-            const lfoGain = audioCtx.createGain();
-            lfo.type = "sine";
-            lfo.frequency.setValueAtTime(45, now);
-            lfoGain.gain.setValueAtTime(0.18, now);
-            lfo.connect(lfoGain);
-            lfoGain.connect(env.gain);
-
-            env.connect(hp);
-            hp.connect(masterCompressor);
-
-            const layers = [
-                { type: "sawtooth", freq: 820, gain: 0.45 },
-                { type: "square", freq: 1230, gain: 0.35 },
-                { type: "sawtooth", freq: 1640, gain: 0.25 }
-            ];
-
-            layers.forEach(l => {
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.type = l.type;
-                osc.frequency.setValueAtTime(l.freq, now);
-                g.gain.setValueAtTime(l.gain, now);
-                osc.connect(g);
-                g.connect(env);
-                osc.start(now);
-                osc.stop(now + durationSec + 0.04);
-            });
-
-            lfo.start(now);
-            lfo.stop(now + durationSec + 0.04);
-
-            if (forcePlay && !store.soundOn) {
-                setTimeout(() => { if (masterGainNode) masterGainNode.gain.value = prevGain; }, (durationSec + 0.1) * 1000);
-            }
-        }
-
-        // OPTIONAL: Loud Metallic Boxing Bell
-        function playLoudBell(durationSec = 2.0, forcePlay = false) {
-            if (!store.soundOn && !forcePlay) return;
-            unlockAudio();
-            if (!audioCtx || !masterCompressor) return;
-            const now = audioCtx.currentTime;
-
-            const partials = [
-                { f: 700, a: 0.65 }, { f: 1410, a: 0.50 },
-                { f: 1890, a: 0.38 }, { f: 2560, a: 0.30 }, { f: 3340, a: 0.20 }
-            ];
-            partials.forEach(p => {
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.type = "sine";
-                osc.frequency.setValueAtTime(p.f, now);
-                g.gain.setValueAtTime(0.001, now);
-                g.gain.linearRampToValueAtTime(p.a, now + 0.005);
-                g.gain.exponentialRampToValueAtTime(0.0005, now + durationSec);
-                osc.connect(g);
-                g.connect(masterCompressor);
-                osc.start(now);
-                osc.stop(now + durationSec + 0.04);
-            });
-        }
-
-        function playRoundStartSignal() {
-            if (store.soundProfile === "bell") playLoudBell(1.2);
-            else playHallBuzzer(0.85);
-        }
-
-        function playRoundEndSignal() {
-            if (store.soundProfile === "bell") playLoudBell(2.3);
-            else playHallBuzzer(2.0); // Single long uninterrupted piercing hall-clock tone!
-        }
-
-        function triggerManualHupe() {
-            unlockAudio();
-            if (store.soundProfile === "bell") playLoudBell(1.4, true);
-            else playHallBuzzer(1.1, true);
-            showToast("🔊 Signal!");
-        }
-
-        // CALMER, DISTINCT 10-SECOND WOODEN CLAPPER ("Klack - Klack - Klack")
-        function playWoodTap(delaySec = 0) {
-            if (!store.soundOn) return;
-            unlockAudio();
-            if (!audioCtx || !masterCompressor) return;
             const now = audioCtx.currentTime + delaySec;
-
-            // Warm dry woodblock resonance (distinctly calmer gain than the buzzer)
             const osc = audioCtx.createOscillator();
             const g = audioCtx.createGain();
             osc.type = "triangle";
-            osc.frequency.setValueAtTime(780, now);
-            osc.frequency.exponentialRampToValueAtTime(620, now + 0.05);
+            osc.frequency.setValueAtTime(760, now);
+            osc.frequency.exponentialRampToValueAtTime(590, now + 0.05);
             g.gain.setValueAtTime(0.001, now);
-            g.gain.linearRampToValueAtTime(0.45, now + 0.004);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+            g.gain.linearRampToValueAtTime(0.40, now + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
             osc.connect(g);
             g.connect(masterCompressor);
             osc.start(now);
-            osc.stop(now + 0.075);
+            osc.stop(now + 0.07);
 
-            // Short band-pass wooden click transient
-            const len = Math.floor(audioCtx.sampleRate * 0.022);
+            const len = Math.floor(audioCtx.sampleRate * 0.02);
             const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
             const ch = buf.getChannelData(0);
             for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
@@ -1660,64 +1595,52 @@
             src.buffer = buf;
             const bp = audioCtx.createBiquadFilter();
             bp.type = "bandpass";
-            bp.frequency.setValueAtTime(900, now);
+            bp.frequency.setValueAtTime(950, now);
             bp.Q.setValueAtTime(2.2, now);
             const ng = audioCtx.createGain();
-            ng.gain.setValueAtTime(0.38, now);
-            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+            ng.gain.setValueAtTime(0.32, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
             src.connect(bp);
             bp.connect(ng);
             ng.connect(masterCompressor);
             src.start(now);
         }
 
-        function playClapper10s() {
-            playWoodTap(0);
-            playWoodTap(0.18);
-            playWoodTap(0.36);
+        function playClapper10s(forcePlay = false) {
+            playWoodTap(0, forcePlay);
+            playWoodTap(0.18, forcePlay);
+            playWoodTap(0.36, forcePlay);
         }
 
-        // Subtle 3-2-1 Countdown Beep
+        // Sanfter 3-2-1 Countdown-Tick
         function playCountdownBeep(isLast = false) {
             if (!store.soundOn) return;
             unlockAudio();
             if (!audioCtx || !masterCompressor) return;
+            ensureForceGain(false);
+
             const now = audioCtx.currentTime;
             const osc = audioCtx.createOscillator();
             const g = audioCtx.createGain();
             osc.type = "sine";
             osc.frequency.setValueAtTime(isLast ? 988 : 740, now);
             g.gain.setValueAtTime(0.001, now);
-            g.gain.linearRampToValueAtTime(0.28, now + 0.01);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            g.gain.linearRampToValueAtTime(0.24, now + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
             osc.connect(g);
             g.connect(masterCompressor);
             osc.start(now);
-            osc.stop(now + 0.14);
+            osc.stop(now + 0.12);
         }
 
-        // Optional Mid-Round 30s/60s Beep
-        function playMidBeep() {
+        // Halbzeit-Signal (kurzer Doppel-Ton)
+        function playHalfwayBeep() {
             if (!store.soundOn) return;
-            unlockAudio();
-            if (!audioCtx || !masterCompressor) return;
-            const now = audioCtx.currentTime;
-            [0, 0.14].forEach(off => {
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.type = "sine";
-                osc.frequency.setValueAtTime(1320, now + off);
-                g.gain.setValueAtTime(0.001, now + off);
-                g.gain.linearRampToValueAtTime(0.3, now + off + 0.01);
-                g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.09);
-                osc.connect(g);
-                g.connect(masterCompressor);
-                osc.start(now + off);
-                osc.stop(now + off + 0.1);
-            });
+            playCleanBeepTone(0, 0.11, 1175, false);
+            playCleanBeepTone(0.15, 0.11, 1175, false);
         }
 
-        // German Speech Synthesis for Kombi-Caller
+        // Deutsche Sprachausgabe (Kombi-Caller)
         function speakGerman(text) {
             if (!store.soundOn) return;
             try {
@@ -1732,7 +1655,7 @@
         }
 
         /* =====================================================================
-           5. SCREEN WAKE LOCK
+           5. SCREEN WAKE LOCK API
            ===================================================================== */
         async function requestWakeLock() {
             if (!store.wakeLockPref || !("wakeLock" in navigator)) {
@@ -1763,16 +1686,16 @@
         }
 
         function updateWakeUi(active) {
-            [["side-wake-pill", "side-wake-text"], ["mob-wake-pill", "mob-wake-text"]].forEach(([pId, tId]) => {
-                const p = document.getElementById(pId);
-                const t = document.getElementById(tId);
-                if (p) p.classList.toggle("active", active);
-                if (t) t.textContent = active ? "Display bleibt an" : "Display: Normal";
-            });
+            const p = document.getElementById("side-wake-pill");
+            const t = document.getElementById("side-wake-text");
+            if (p) p.classList.toggle("active", active);
+            if (t) t.textContent = active ? "Display bleibt an" : "Display: Normal";
         }
 
         document.addEventListener("visibilitychange", () => {
-            if (document.visibilityState === "visible" && timer.status === "running") requestWakeLock();
+            if (document.visibilityState === "visible" && (timer.status === "running" || ui.gymMode)) {
+                requestWakeLock();
+            }
         });
 
         /* =====================================================================
@@ -1793,11 +1716,11 @@
             timer.phaseDurationMs = store.config.roundSec * 1000;
             timer.remainingMs = timer.phaseDurationMs;
             timer.fired10s = false;
+            timer.firedHalfway = false;
             timer.firedCountdownSec = 0;
-            timer.lastMidBucket = 0;
             timer.currentCallout = "";
             timer.lastComboTs = 0;
-            releaseWakeLock();
+            if (!ui.gymMode) releaseWakeLock();
             applyPhaseTheme();
             if (renderNow) render();
         }
@@ -1810,7 +1733,7 @@
                 if (timer.rafId) cancelAnimationFrame(timer.rafId);
                 timer.rafId = null;
                 timer.remainingMs = Math.max(0, timer.phaseEndTs - Date.now());
-                releaseWakeLock();
+                if (!ui.gymMode) releaseWakeLock();
                 render();
                 return;
             }
@@ -1824,7 +1747,6 @@
                 return;
             }
 
-            // Fresh start
             timer.currentRound = 1;
             timer.status = "running";
             requestWakeLock();
@@ -1836,8 +1758,8 @@
         function enterPhase(phase) {
             timer.phase = phase;
             timer.fired10s = false;
+            timer.firedHalfway = false;
             timer.firedCountdownSec = 0;
-            timer.lastMidBucket = 0;
             timer.currentCallout = "";
 
             if (phase === "prep") {
@@ -1876,9 +1798,9 @@
                     timer.phase = "idle";
                     timer.remainingMs = 0;
                     playRoundEndSignal();
-                    releaseWakeLock();
+                    if (!ui.gymMode) releaseWakeLock();
                     applyPhaseTheme();
-                    showToast("🥊 Training beendet – starke Arbeit!");
+                    showToast("🥊 Training beendet – starke Leistung!");
                     return;
                 }
                 if (store.config.restSec > 0) {
@@ -1902,29 +1824,27 @@
             timer.remainingMs = Math.max(0, timer.phaseEndTs - now);
             const remSec = Math.ceil(timer.remainingMs / 1000);
 
-            // 3-2-1 Countdown before round starts (in prep or end of rest)
+            // 3-2-1 Countdown
             if (store.countdown321 && (timer.phase === "prep" || timer.phase === "rest") && remSec <= 3 && remSec >= 1 && timer.firedCountdownSec !== remSec) {
                 timer.firedCountdownSec = remSec;
                 playCountdownBeep(remSec === 1);
             }
 
-            // Distinct calmer 10-Second Clapper Warning in active round
+            // 10-Sekunden-Holzklopfer
             if (timer.phase === "round" && store.warn10s && store.config.roundSec > 15 && remSec <= 10 && remSec > 0 && !timer.fired10s) {
                 timer.fired10s = true;
                 playClapper10s();
             }
 
-            // Optional Mid-Round 30s / 60s Beep
-            if (timer.phase === "round" && store.midInterval > 0) {
-                const elapsedSec = Math.floor((timer.phaseDurationMs - timer.remainingMs) / 1000);
-                const bucket = Math.floor(elapsedSec / store.midInterval);
-                if (bucket > timer.lastMidBucket && remSec > 5) {
-                    timer.lastMidBucket = bucket;
-                    playMidBeep();
+            // Optionales Halbzeit-Signal
+            if (timer.phase === "round" && store.halfwaySignal && store.config.roundSec >= 30 && !timer.firedHalfway) {
+                if (timer.remainingMs <= timer.phaseDurationMs / 2) {
+                    timer.firedHalfway = true;
+                    playHalfwayBeep();
                 }
             }
 
-            // Kombi-Caller during active rounds
+            // Kombi-Caller
             if (timer.phase === "round" && store.comboOn && remSec > 2) {
                 if (now - timer.lastComboTs >= store.comboIntervalSec * 1000) {
                     timer.lastComboTs = now;
@@ -1956,14 +1876,14 @@
         }
 
         function getPhaseMeta() {
-            if (timer.status === "finished") return { label: "TRAINING FERTIG", color: "#F5B800", glow: "rgba(245, 184, 0, 0.30)" };
-            if (timer.phase === "prep") return { label: "BEREIT MACHEN", color: "#F59E0B", glow: "rgba(245, 158, 11, 0.28)" };
+            if (timer.status === "finished") return { label: "FERTIG", color: "#10B981", glow: "rgba(16, 185, 129, 0.30)" };
+            if (timer.phase === "prep") return { label: "VORBEREITUNG", color: "#F59E0B", glow: "rgba(245, 158, 11, 0.30)" };
             if (timer.phase === "round") {
-                if (isFinal10s()) return { label: "LETZTE 10 SEK. – GAS GEBEN!", color: "#FF4D2E", glow: "rgba(255, 77, 46, 0.42)" };
-                return { label: "RUNDE LÄUFT", color: "#F5B800", glow: "rgba(245, 184, 0, 0.32)" };
+                if (isFinal10s()) return { label: `RUNDE ${timer.currentRound} VON ${store.config.rounds}`, color: "#EF4444", glow: "rgba(239, 68, 68, 0.42)" };
+                return { label: `RUNDE ${timer.currentRound} VON ${store.config.rounds}`, color: "#F5B800", glow: "rgba(245, 184, 0, 0.34)" };
             }
-            if (timer.phase === "rest") return { label: "PAUSE", color: "#3B82F6", glow: "rgba(59, 130, 246, 0.32)" };
-            return { label: "BEREIT", color: "#F5B800", glow: "rgba(245, 184, 0, 0.22)" };
+            if (timer.phase === "rest") return { label: "PAUSE", color: "#10B981", glow: "rgba(16, 185, 129, 0.32)" };
+            return { label: "BEREIT", color: "#F5B800", glow: "rgba(245, 184, 0, 0.25)" };
         }
 
         function applyPhaseTheme() {
@@ -1993,12 +1913,16 @@
 
             const dEl = document.getElementById("clock-digits");
             const pEl = document.getElementById("phase-badge-text");
+            const ibEl = document.getElementById("clock-inner-badge");
             const progEl = document.getElementById("clock-progress-circle");
             const stageEl = document.getElementById("timer-stage");
+            const warnEl = document.getElementById("warn-banner");
 
             if (dEl) dEl.textContent = timeStr;
             if (pEl) pEl.textContent = meta.label;
+            if (ibEl) ibEl.textContent = meta.label;
             if (stageEl) stageEl.classList.toggle("warn-pulse", warn);
+            if (warnEl) warnEl.style.display = warn ? "block" : "none";
             if (progEl) {
                 const circ = 2 * Math.PI * 124;
                 progEl.style.strokeDashoffset = circ * (1 - frac);
@@ -2010,7 +1934,7 @@
                 const gb = document.getElementById("gym-bar-fill");
                 const go = document.getElementById("gym-overlay");
                 if (gd) gd.textContent = timeStr;
-                if (gp) gp.textContent = meta.label;
+                if (gp) gp.textContent = warn ? "LETZTE 10 SEK. – GAS GEBEN!" : meta.label;
                 if (gb) gb.style.width = `${Math.max(0, Math.min(100, frac * 100))}%`;
                 if (go) go.classList.toggle("warn-pulse", warn);
             }
@@ -2038,8 +1962,10 @@
         function toggleGymMode(on) {
             ui.gymMode = on;
             if (on) {
+                requestWakeLock();
                 try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (e) {}
             } else {
+                if (timer.status !== "running") releaseWakeLock();
                 try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
             }
             renderGymOverlay();
@@ -2062,6 +1988,7 @@
             const meta = getPhaseMeta();
             const frac = timer.phaseDurationMs > 0 ? (timer.remainingMs / timer.phaseDurationMs) * 100 : 0;
             const st = getStationInfo();
+            const warn = isFinal10s();
 
             let calloutMain = "";
             let calloutSub = "";
@@ -2077,11 +2004,11 @@
             }
 
             root.innerHTML = `
-                <div class="gym-overlay ${isFinal10s() ? "warn-pulse" : ""}" id="gym-overlay">
+                <div class="gym-overlay ${warn ? "warn-pulse" : ""}" id="gym-overlay">
                     <div class="gym-top">
                         <div class="gym-brand-mini">
                             <div class="abv-logo-wrap" style="width:42px;height:42px;">${getAbvLogoHtml()}</div>
-                            <div class="gym-phase-text" id="gym-phase-text">${meta.label}</div>
+                            <div class="gym-phase-text" id="gym-phase-text">${warn ? "LETZTE 10 SEK. – GAS GEBEN!" : meta.label}</div>
                         </div>
                         <div class="gym-round-text tabular">RUNDE ${timer.currentRound} / ${store.config.rounds}</div>
                     </div>
@@ -2101,7 +2028,7 @@
                                 ${timer.status === "running" ? "⏸ PAUSE" : "▶ START"}
                             </button>
                             <button class="btn btn-steel" onclick="resetTimer(true)">↺ Reset</button>
-                            <button class="btn btn-hupe-huge" style="min-height:54px;" onclick="triggerManualBell()">🔔 Glocke</button>
+                            <button class="btn btn-bell-huge" style="min-height:52px;" onclick="triggerManualBell()">🔔 Glocke</button>
                             <button class="btn btn-steel" onclick="toggleGymMode(false)">✕ Verlassen</button>
                         </div>
                     </div>
@@ -2129,7 +2056,7 @@
         }
 
         /* ---------------------------------------------------------------------
-           VIEW 1: TIMER
+           VIEW 1: TIMER (HAUPTANSICHT)
            --------------------------------------------------------------------- */
         function renderTimerTab(root) {
             const allPresets = [...BUILTIN_PRESETS, ...store.customPresets];
@@ -2138,15 +2065,17 @@
             const frac = timer.phaseDurationMs > 0 ? (timer.remainingMs / timer.phaseDurationMs) : 1;
             const offset = circ * (1 - frac);
             const st = getStationInfo();
+            const warn = isFinal10s();
+            const c = store.config;
 
             let calloutHtml = "";
             if (store.circuitOn) {
                 const isRest = timer.phase === "rest";
                 calloutHtml = `
                     <div class="live-callout">
-                        <div class="callout-label">${isRest ? "🔄 NÄCHSTE STATION / WECHSELN" : "🥊 AKTUELLE STATION"}</div>
-                        <div class="callout-main">${escapeHtml(isRest ? st.next : st.cur)}</div>
-                        <div class="callout-sub">${isRest ? "Jetzt zur nächsten Station wechseln" : `Danach: ${escapeHtml(st.next)}`}</div>
+                        <div class="callout-label">${isRest ? "🔄 ZIRKEL-WECHSEL" : "🥊 AKTUELLE STATION"}</div>
+                        <div class="callout-main">${escapeHtml(isRest ? `WECHSELN → ${st.next}` : st.cur)}</div>
+                        <div class="callout-sub">${isRest ? "Nächste Station vorbereiten" : `Danach: ${escapeHtml(st.next)}`}</div>
                     </div>
                 `;
             } else if (store.comboOn) {
@@ -2160,30 +2089,27 @@
             }
 
             root.innerHTML = `
-                <div class="presets-scroll" role="tablist" aria-label="Schnell-Presets">
-                    ${allPresets.map(p => `
-                        <button class="preset-pill ${store.activePresetId === p.id ? "active" : ""}" onclick="selectPreset('${p.id}')">
-                            ${escapeHtml(p.name)}
-                        </button>
-                    `).join("")}
-                </div>
-
-                <section class="timer-stage ${timer.status === "running" ? "phase-active" : ""} ${isFinal10s() ? "warn-pulse" : ""}" id="timer-stage">
+                <section class="timer-stage ${timer.status === "running" ? "phase-active" : ""} ${warn ? "warn-pulse" : ""}" id="timer-stage">
                     <div class="timer-top-row">
                         <span class="phase-badge"><span id="phase-badge-text">${meta.label}</span></span>
-                        <span class="round-badge tabular">RUNDE ${timer.currentRound} / ${store.config.rounds}</span>
+                        <span class="round-badge tabular">RUNDE ${timer.currentRound} / ${c.rounds}</span>
                     </div>
 
                     <div class="clock-ring-wrap">
-                        <svg class="clock-svg" viewBox="0 0 272 272">
+                        <svg class="clock-svg" viewBox="0 0 272 272" aria-hidden="true">
                             <circle class="clock-track" cx="136" cy="136" r="124"/>
                             <circle class="clock-progress" id="clock-progress-circle" cx="136" cy="136" r="124"
                                 stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
                         </svg>
                         <div class="clock-center">
+                            <div class="clock-inner-badge" id="clock-inner-badge">${meta.label}</div>
                             <div class="clock-digits tabular" id="clock-digits">${formatMMSS(timer.remainingMs)}</div>
-                            <div class="clock-sub-info">${escapeHtml(store.config.name || "Individuell")} • ${formatSecShort(store.config.roundSec)} / ${formatSecShort(store.config.restSec)}</div>
+                            <div class="clock-sub-info">${escapeHtml(c.name || "Individuell")} • ${formatSecShort(c.roundSec)} / ${formatSecShort(c.restSec)}</div>
                         </div>
+                    </div>
+
+                    <div class="warn-banner" id="warn-banner" style="display:${warn ? "block" : "none"};">
+                        🔥 LETZTE 10 SEK. – GAS GEBEN!
                     </div>
 
                     ${calloutHtml}
@@ -2192,7 +2118,7 @@
                         <button class="btn btn-phase btn-start-huge" onclick="startOrToggleTimer()">
                             ${timer.status === "running" ? "⏸ PAUSE" : (timer.status === "paused" ? "▶ WEITER" : "▶ START")}
                         </button>
-                        <button class="btn btn-hupe-huge" onclick="triggerManualBell()">🔔 Glocke</button>
+                        <button class="btn btn-bell-huge" onclick="triggerManualBell()">🔔 Glocke</button>
                     </div>
 
                     <div class="controls-secondary-row">
@@ -2202,6 +2128,52 @@
                     </div>
                 </section>
 
+                <!-- Quick-Select Presets (Alle 2:00 Standard) -->
+                <div class="presets-scroll" role="tablist" aria-label="Schnell-Presets">
+                    ${allPresets.map(p => `
+                        <button class="preset-pill ${store.activePresetId === p.id ? "active" : ""}" onclick="selectPreset('${p.id}')">
+                            ${escapeHtml(p.name)}
+                        </button>
+                    `).join("")}
+                </div>
+
+                <!-- Inline +/- Quick Steppers -->
+                <div class="inline-steppers-grid">
+                    <div class="mini-stepper">
+                        <div class="mini-stepper-lbl">Runden</div>
+                        <div class="mini-stepper-row">
+                            <button class="mini-step-btn" onclick="stepConfig('rounds', -1)">−</button>
+                            <span class="mini-step-val tabular">${c.rounds}</span>
+                            <button class="mini-step-btn" onclick="stepConfig('rounds', 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="mini-stepper">
+                        <div class="mini-stepper-lbl">Rundenzeit</div>
+                        <div class="mini-stepper-row">
+                            <button class="mini-step-btn" onclick="stepConfig('roundSec', -15)">−</button>
+                            <span class="mini-step-val tabular">${formatSecShort(c.roundSec)}</span>
+                            <button class="mini-step-btn" onclick="stepConfig('roundSec', 15)">+</button>
+                        </div>
+                    </div>
+                    <div class="mini-stepper">
+                        <div class="mini-stepper-lbl">Pause</div>
+                        <div class="mini-stepper-row">
+                            <button class="mini-step-btn" onclick="stepConfig('restSec', -15)">−</button>
+                            <span class="mini-step-val tabular">${formatSecShort(c.restSec)}</span>
+                            <button class="mini-step-btn" onclick="stepConfig('restSec', 15)">+</button>
+                        </div>
+                    </div>
+                    <div class="mini-stepper">
+                        <div class="mini-stepper-lbl">Vorbereitung</div>
+                        <div class="mini-stepper-row">
+                            <button class="mini-step-btn" onclick="stepConfig('prepSec', -5)">−</button>
+                            <span class="mini-step-val tabular">${c.prepSec}s</span>
+                            <button class="mini-step-btn" onclick="stepConfig('prepSec', 5)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Feature Toggles -->
                 <div class="feature-bar">
                     <button class="feature-chip ${store.comboOn ? "on" : ""}" onclick="toggleFlag('comboOn')">
                         <span>⚡ Kombi-Caller</span>
@@ -2230,11 +2202,24 @@
             showToast(`${found.name} (${found.rounds}× ${formatSecShort(found.roundSec)})`);
         }
 
+        function stepConfig(field, delta) {
+            const c = store.config;
+            if (field === "rounds") c.rounds = Math.max(1, Math.min(30, c.rounds + delta));
+            if (field === "roundSec") c.roundSec = Math.max(15, Math.min(600, c.roundSec + delta));
+            if (field === "restSec") c.restSec = Math.max(0, Math.min(300, c.restSec + delta));
+            if (field === "prepSec") c.prepSec = Math.max(0, Math.min(30, c.prepSec + delta));
+            store.activePresetId = "custom";
+            c.name = "Individuell";
+            saveStore();
+            if (timer.status === "idle") resetTimer(false);
+            render();
+        }
+
         function toggleFlag(key) {
             store[key] = !store[key];
             if (key === "soundOn" && store.soundOn) unlockAudio();
             if (key === "wakeLockPref") {
-                if (store.wakeLockPref && timer.status === "running") requestWakeLock();
+                if (store.wakeLockPref && (timer.status === "running" || ui.gymMode)) requestWakeLock();
                 else if (!store.wakeLockPref) releaseWakeLock();
             }
             saveStore();
@@ -2254,7 +2239,7 @@
             root.innerHTML = `
                 <header style="margin-bottom:14px;">
                     <h1 class="section-title">ABV Kombi-Caller</h1>
-                    <p class="section-sub">Deutsche Sprachansagen während der Runde – inkl. Kombi 1–3 &amp; Abschalten!</p>
+                    <p class="section-sub">Deutsche Sprachansagen während aktiver Runden – inkl. Kombi 1–3 &amp; Abschalten!</p>
                 </header>
 
                 <section class="card" style="margin-bottom:14px;">
@@ -2275,17 +2260,20 @@
                         `).join("")}
                     </div>
 
-                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-                        <span style="font-size:0.82rem;font-weight:800;color:var(--text-secondary);">Intervall</span>
-                        <input type="range" min="2" max="8" step="1" value="${store.comboIntervalSec}" style="flex:1;accent-color:#F5B800;" oninput="setComboInterval(this.value)">
-                        <span class="tabular" style="font-weight:900;color:var(--gold-bright);min-width:54px;text-align:right;">${store.comboIntervalSec} Sek.</span>
+                    <div style="font-size:0.76rem;font-weight:800;color:var(--gold);text-transform:uppercase;margin-bottom:6px;">Ansage-Intervall</div>
+                    <div class="seg-group" style="margin-bottom:14px;">
+                        ${[3, 5, 7, 10].map(sec => `
+                            <button class="seg-btn ${store.comboIntervalSec === sec ? "active" : ""}" onclick="setComboInterval(${sec})">
+                                Alle ${sec}s
+                            </button>
+                        `).join("")}
                     </div>
 
-                    <button class="btn btn-gold btn-sm" style="width:100%;" onclick="testVoiceCallout()">🔊 Test-Ansage abspielen</button>
+                    <button class="btn btn-gold btn-sm" style="width:100%;" onclick="testVoiceCallout()">🔊 Ansage testen</button>
                 </section>
 
                 <section class="card">
-                    <div style="font-weight:900;font-size:1rem;">Aktive Ansagen (antippen zum Ein-/Ausschalten)</div>
+                    <div style="font-weight:900;font-size:1rem;">Aktive Kommandos (antippen zum Ein-/Ausschalten)</div>
                     <div class="chips-wrap">
                         ${allItems.map(item => {
                             const key = `${store.calloutSetKey}::${item.text}`;
@@ -2313,8 +2301,8 @@
             render();
         }
 
-        function setComboInterval(val) {
-            store.comboIntervalSec = parseInt(val, 10);
+        function setComboInterval(sec) {
+            store.comboIntervalSec = sec;
             saveStore();
             render();
         }
@@ -2347,7 +2335,7 @@
             unlockAudio();
             const pool = getActiveCalloutPool();
             if (!pool.length) {
-                showToast("Bitte mindestens eine Ansage aktivieren.");
+                showToast("Bitte mindestens ein Kommando aktivieren.");
                 return;
             }
             const cmd = pool[Math.floor(Math.random() * pool.length)];
@@ -2360,16 +2348,19 @@
            --------------------------------------------------------------------- */
         function renderZirkelTab(root) {
             root.innerHTML = `
-                <header style="margin-bottom:14px;">
-                    <h1 class="section-title">Vereins-Zirkel</h1>
-                    <p class="section-sub">Stationen wechseln automatisch mit jeder 2:00-Runde.</p>
+                <header style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+                    <div>
+                        <h1 class="section-title">Vereins-Zirkel</h1>
+                        <p class="section-sub">Stationen wechseln automatisch mit jeder 2:00-Runde.</p>
+                    </div>
+                    <button class="btn btn-steel btn-sm" onclick="resetStations()">Standard wiederherstellen</button>
                 </header>
 
                 <section class="card">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
                         <div>
-                            <div style="font-weight:900;font-size:1.05rem;">Zirkel-Anzeige aktivieren</div>
-                            <div style="font-size:0.8rem;color:var(--text-secondary);">Zeigt in der Pause automatisch „WECHSELN“ &amp; die nächste Station</div>
+                            <div style="font-weight:900;font-size:1.05rem;">Zirkel-Modus aktivieren</div>
+                            <div style="font-size:0.8rem;color:var(--text-secondary);">Zeigt in der Pause automatisch „WECHSELN → Nächste Station“</div>
                         </div>
                         <button class="switch ${store.circuitOn ? "on" : ""}" onclick="toggleFlag('circuitOn')"><div class="switch-knob"></div></button>
                     </div>
@@ -2421,8 +2412,15 @@
             render();
         }
 
+        function resetStations() {
+            store.stations = [...DEFAULT_STATIONS];
+            saveStore();
+            render();
+            showToast("Standard-Stationen wiederhergestellt.");
+        }
+
         /* ---------------------------------------------------------------------
-           VIEW 4: SETUP (ZEITEN, SOUND-BOOST & EIGENE PRESETS)
+           VIEW 4: SETUP (5 SIGNALTÖNE, LAUTSTÄRKE & EIGENE PRESETS)
            --------------------------------------------------------------------- */
         function renderSetupTab(root) {
             const c = store.config;
@@ -2432,17 +2430,17 @@
                 <header style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
                     <div>
                         <h1 class="section-title">Setup &amp; Sound</h1>
-                        <p class="section-sub">Rundenzeiten, Hallen-Uhr-Lautstärke und Vereins-Presets.</p>
+                        <p class="section-sub">Signalton wählen, Lautstärke einstellen und eigene Presets verwalten.</p>
                     </div>
                     <span class="round-badge tabular" style="color:var(--gold-bright);border-color:var(--gold);">
                         Gesamt: ${formatSecShort(totalSec)} Min
                     </span>
                 </header>
 
-                <!-- Sound Engine & Test Panel -->
+                <!-- 5 Selectable Signal Tones -->
                 <section class="card" style="margin-bottom:14px;">
                     <div style="font-weight:900;font-size:1.05rem;margin-bottom:4px;">🔔 Signalton wählen</div>
-                    <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Wähle deinen Lieblings-Ton für Rundenstart &amp; Rundenende.</div>
+                    <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Tippe auf einen Ton für die sofortige Vorschau.</div>
 
                     <div class="sound-profile-list">
                         ${SOUND_PROFILES.map(p => `
@@ -2458,106 +2456,54 @@
 
                     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
                         <span style="font-size:0.82rem;font-weight:800;color:var(--text-secondary);">Lautstärke</span>
-                        <input type="range" min="0.2" max="1.4" step="0.05" value="${store.volumeBoost}" style="flex:1;accent-color:#F5B800;" oninput="setVolumeBoost(this.value)">
+                        <input type="range" min="0.2" max="1.5" step="0.05" value="${store.volumeBoost}" style="flex:1;accent-color:#F5B800;" oninput="setVolumeBoost(this.value)">
                         <span class="tabular" style="font-weight:900;color:var(--gold-bright);min-width:48px;text-align:right;">${Math.round(store.volumeBoost * 100)}%</span>
                     </div>
 
                     <div class="sound-test-grid">
                         <button class="btn btn-steel btn-sm" onclick="playRoundStartSignal(true)">▶ Start-Ton testen</button>
                         <button class="btn btn-gold btn-sm" onclick="playRoundEndSignal(true)">🔔 Ende-Ton testen</button>
-                        <button class="btn btn-steel btn-sm" onclick="playClapper10s()">🪵 10s-Klopfer testen</button>
+                        <button class="btn btn-steel btn-sm" onclick="playClapper10s(true)">🪵 10s-Klopfer testen</button>
                     </div>
                 </section>
 
-                <!-- Time Steppers -->
-                <div class="stepper-list">
-                    <div class="stepper-row">
+                <!-- Signal & Display Toggles -->
+                <section class="card" style="margin-bottom:14px;">
+                    <div class="setting-row">
                         <div>
-                            <div style="font-weight:800;">Rundenanzahl</div>
-                            <div style="font-size:0.78rem;color:var(--text-secondary);">1 bis 30 Runden</div>
-                        </div>
-                        <div class="stepper-controls">
-                            <button class="step-btn" onclick="stepConfig('rounds', -1)">−</button>
-                            <div class="step-val tabular">${c.rounds}</div>
-                            <button class="step-btn" onclick="stepConfig('rounds', 1)">+</button>
-                        </div>
-                    </div>
-
-                    <div class="stepper-row">
-                        <div>
-                            <div style="font-weight:800;">Rundenzeit (Standard 2:00)</div>
-                            <div style="font-size:0.78rem;color:var(--text-secondary);">In 15-Sekunden-Schritten</div>
-                        </div>
-                        <div class="stepper-controls">
-                            <button class="step-btn" onclick="stepConfig('roundSec', -15)">−</button>
-                            <div class="step-val tabular">${formatSecShort(c.roundSec)}</div>
-                            <button class="step-btn" onclick="stepConfig('roundSec', 15)">+</button>
-                        </div>
-                    </div>
-
-                    <div class="stepper-row">
-                        <div>
-                            <div style="font-weight:800;">Pausenzeit</div>
-                            <div style="font-size:0.78rem;color:var(--text-secondary);">In 15-Sekunden-Schritten</div>
-                        </div>
-                        <div class="stepper-controls">
-                            <button class="step-btn" onclick="stepConfig('restSec', -15)">−</button>
-                            <div class="step-val tabular">${formatSecShort(c.restSec)}</div>
-                            <button class="step-btn" onclick="stepConfig('restSec', 15)">+</button>
-                        </div>
-                    </div>
-
-                    <div class="stepper-row">
-                        <div>
-                            <div style="font-weight:800;">Vorbereitung (Get Ready)</div>
-                            <div style="font-size:0.78rem;color:var(--text-secondary);">Countdown vor Runde 1</div>
-                        </div>
-                        <div class="stepper-controls">
-                            <button class="step-btn" onclick="stepConfig('prepSec', -5)">−</button>
-                            <div class="step-val tabular">${c.prepSec}s</div>
-                            <button class="step-btn" onclick="stepConfig('prepSec', 5)">+</button>
-                        </div>
-                    </div>
-
-                    <div class="stepper-row">
-                        <div>
-                            <div style="font-weight:800;">10-Sekunden-Klopfer (ruhiger)</div>
-                            <div style="font-size:0.78rem;color:var(--text-secondary);">Klack-Klack-Klack als klares Endspurt-Signal</div>
+                            <div style="font-weight:800;">10-Sekunden-Klopfer</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">Ruhigeres Klack-Klack-Klack als Endspurt-Signal</div>
                         </div>
                         <button class="switch ${store.warn10s ? "on" : ""}" onclick="toggleFlag('warn10s')"><div class="switch-knob"></div></button>
                     </div>
-
-                    <div class="stepper-row">
+                    <div class="setting-row">
                         <div>
                             <div style="font-weight:800;">3-2-1 Countdown-Piepsen</div>
-                            <div style="font-size:0.78rem;color:var(--text-secondary);">Kurze Piepser vor Rundenstart</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">Sanfte Piepser vor Rundenstart</div>
                         </div>
                         <button class="switch ${store.countdown321 ? "on" : ""}" onclick="toggleFlag('countdown321')"><div class="switch-knob"></div></button>
                     </div>
-
-                    <div class="stepper-row">
+                    <div class="setting-row">
                         <div>
-                            <div style="font-weight:800;">Display wach halten (Wake Lock)</div>
-                            <div style="font-size:0.78rem;color:var(--text-secondary);">Bildschirm schaltet sich im Training nicht ab</div>
+                            <div style="font-weight:800;">Halbzeit-Signal</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">Kurzer Doppel-Ton bei der Hälfte jeder Runde</div>
+                        </div>
+                        <button class="switch ${store.halfwaySignal ? "on" : ""}" onclick="toggleFlag('halfwaySignal')"><div class="switch-knob"></div></button>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div style="font-weight:800;">Display wach halten (Auto-Wake-Lock)</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">Bildschirm schaltet sich während des Trainings nicht ab</div>
                         </div>
                         <button class="switch ${store.wakeLockPref ? "on" : ""}" onclick="toggleFlag('wakeLockPref')"><div class="switch-knob"></div></button>
                     </div>
+                </section>
 
-                    <div class="stepper-row" style="flex-direction:column;align-items:stretch;">
-                        <div style="font-weight:800;margin-bottom:8px;">Zwischensignal in der Runde</div>
-                        <div class="seg-group">
-                            <button class="seg-btn ${store.midInterval === 0 ? "active" : ""}" onclick="setMidInterval(0)">Aus</button>
-                            <button class="seg-btn ${store.midInterval === 30 ? "active" : ""}" onclick="setMidInterval(30)">Alle 30 Sek.</button>
-                            <button class="seg-btn ${store.midInterval === 60 ? "active" : ""}" onclick="setMidInterval(60)">Alle 60 Sek.</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Save Custom Preset -->
-                <section class="card" style="margin-top:14px;">
-                    <div style="font-weight:900;margin-bottom:8px;">Als eigenes Vereins-Preset speichern</div>
+                <!-- Custom Preset Manager -->
+                <section class="card">
+                    <div style="font-weight:900;margin-bottom:8px;">Aktuelle Zeiten als Vereins-Preset speichern</div>
                     <div style="display:flex;gap:8px;">
-                        <input class="text-input" id="custom-preset-name" placeholder="z. B. ABV Wettkampf-Vorbereitung">
+                        <input class="text-input" id="custom-preset-name" placeholder="z. B. ABV Wettkampf-Sparring">
                         <button class="btn btn-gold btn-sm" style="white-space:nowrap;" onclick="saveCustomPreset()">Speichern</button>
                     </div>
 
@@ -2592,25 +2538,6 @@
             store.volumeBoost = parseFloat(val);
             if (masterGainNode && store.soundOn) masterGainNode.gain.value = store.volumeBoost;
             saveStore();
-            render();
-        }
-
-        function setMidInterval(sec) {
-            store.midInterval = sec;
-            saveStore();
-            render();
-        }
-
-        function stepConfig(field, delta) {
-            const c = store.config;
-            if (field === "rounds") c.rounds = Math.max(1, Math.min(30, c.rounds + delta));
-            if (field === "roundSec") c.roundSec = Math.max(15, Math.min(600, c.roundSec + delta));
-            if (field === "restSec") c.restSec = Math.max(0, Math.min(300, c.restSec + delta));
-            if (field === "prepSec") c.prepSec = Math.max(0, Math.min(30, c.prepSec + delta));
-            store.activePresetId = "custom";
-            c.name = "Individuell";
-            saveStore();
-            if (timer.status === "idle") resetTimer(false);
             render();
         }
 
